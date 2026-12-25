@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fa">
+  <meta name="description" content="GeoTENET: a plan-execute-review framework for geospatial agents. A planner specifies operations and their dependencies, an executor grounds tool arguments in observations, and a frozen reviewer checks the plan, selected tool results and the final answer against the question and visual evidence.">
+  <title>GeoTENET: When Plans Meet Evidence in Geospatial Agentic Reasoning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add("js");</script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#overview">Skip to content</a>
+  <header class="site-header" data-header>
+    <div class="nav-wrap">
+      <a class="brand" href="#top" aria-label="MBZUAI, back to top">
+        <img src="assets/brand/mbzuai.png" alt="MBZUAI" width="102" height="34">
+      </a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#overview">Overview</a>
+        <a href="#demo">Demo</a>
+        <a href="#method">Method</a>
+        <a href="#tools">Tools</a>
+        <a href="#results">Results</a>
+        <a href="#findings">Findings</a>
+        <a href="#analysis">Analysis</a>
+        <a href="#examples">Examples</a>
+      </nav>
+      <a class="nav-cta" href="#citation">Cite</a>
+    </div>
+  </header>
+
+  <nav class="side-nav" aria-label="Page sections">
+    <a href="#overview"><span class="label">Overview</span></a>
+    <a href="#demo"><span class="label">Demo</span></a>
+    <a href="#method"><span class="label">Method</span></a>
+    <a href="#tools"><span class="label">Tools</span></a>
+    <a href="#results"><span class="label">Results</span></a>
+    <a href="#findings"><span class="label">Findings</span></a>
+    <a href="#analysis"><span class="label">Analysis</span></a>
+    <a href="#examples"><span class="label">Examples</span></a>
+    <a href="#citation"><span class="label">Citation</span></a>
+  </nav>
+
+  <main id="top">
+    <!-- Hero ------------------------------------------------------------ -->
+    <section class="hero hero-geo">
+      <div class="hero-bg geo-wall" aria-hidden="true">
+        <div class="wall-track" id="wall"></div>
+        <div class="wall-scrim"></div>
+      </div>
+      <div class="shell hero-inner">
+        <h1 class="title">
+          <span class="title-lead grad">GeoTENET</span>
+          <span class="title-rest">When Plans Meet Evidence in Geospatial Agentic Reasoning</span>
+        </h1>
+        <span class="title-rule" aria-hidden="true"></span>
+        <div class="authors">
+          <p>
+            <span>Mohamed Atef Abouelhadid<sup>1</sup></span>
+            <span>Muhammad Akhtar Munir<sup>1</sup></span>
+            <span><a href="https://sites.google.com/view/fahadkhans/home" target="_blank" rel="noopener">Fahad Shahbaz Khan</a><sup>1,2</sup></span>
+            <span><a href="https://salman-h-khan.github.io/" target="_blank" rel="noopener">Salman Khan</a><sup>1,3</sup></span>
+          </p>
+        </div>
+        <p class="affils">
+          <span><sup>1</sup>Mohamed bin Zayed University of AI, United Arab Emirates</span>
+          <span><sup>2</sup>Linköping University, Sweden</span>
+          <span><sup>3</sup>Australian National University, Australia</span>
+        </p>
+        <div class="actions">
+          <!-- PLACEHOLDER: paper link. Replace href="#" with the arXiv URL and remove aria-disabled and the title. -->
+          <a class="btn btn-primary" href="#" title="coming soon" aria-disabled="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+            Paper
+          </a>
+          <a class="btn" href="https://github.com/mbzuai-oryx/GeoTENET" target="_blank" rel="noopener">
+            <svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.6.2 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+            Code
+          </a>
+          <a class="btn" href="https://huggingface.co/mx297/GeoTENET-e2-adapters" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>
+            Model
+          </a>
+          <a class="btn" href="https://huggingface.co/datasets/mx297/GeoTENET-data" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>
+            Data
+          </a>
+          <a class="btn" href="#demo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg>
+            Watch the demo
+          </a>
+          <a class="btn" href="#citation">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h3l2-4V7H5v6h3zM14 17h3l2-4V7h-6v6h3z"/></svg>
+            BibTeX
+          </a>
+        </div>
+        <dl class="stats" id="stats">
+          <div><dt>82.22<small>%</small></dt><dd>answer accuracy on OpenEarthAgent, <b>+6.08</b> over the zero-shot backbone<a class="fn-ref" href="#stats-note" aria-label="note on the numbers">1</a></dd></div>
+          <div><dt>70.06<small>%</small></dt><dd>on DORA v1.1, <b>+6.50</b>, with no further adapter training<a class="fn-ref" href="#stats-note" aria-label="note on the numbers">1</a></dd></div>
+          <div><dt>71.26<small>%</small></dt><dd>on Earth-Bench (Auto-Planning), <b>+5.27</b> over the best published baseline<a class="fn-ref" href="#stats-note" aria-label="note on the numbers">1</a></dd></div>
+          <div><dt>+7.10</dt><dd>points of answer accuracy from review; updated tools add <b>10.85</b><a class="fn-ref" href="#stats-note" aria-label="note on the numbers">1</a></dd></div>
+        </dl>
+        <p class="stats-note" id="stats-note"><span class="fn-mark">1</span> On OpenEarthAgent, GPT-5.5 grades the answers to the 1,024 non-generative test questions (Ans); DORA v1.1 and Earth-Bench use their own answer evaluators. Gains are over the zero-shot Qwen3.8-27B backbone (OpenEarthAgent, DORA v1.1) and over GPT-5's published 65.99% (Earth-Bench). The review gain is measured with the trained planner and executor and updated tools; the tool gain with all three roles fixed and review on, both on a fixed sample of 400 OpenEarthAgent records.</p>
+      </div>
+    </section>
+
+    <!-- TL;DR and abstract (abstract as in the paper) --------------------- -->
+    <section class="section section-abstract" id="overview">
+      <div class="shell">
+        <div class="abstract">
+          <div class="tldr"><span class="tldr-label">TL;DR</span><p>GeoTENET separates what should be computed from what was done. A planner specifies operations and their dependencies, an executor grounds tool arguments in observations, and a frozen reviewer checks the plan, selected tool results and the final answer against the question and the images. It achieves the highest answer accuracy among compared agents on OpenEarthAgent, DORA and Earth-Bench.</p></div>
+          <p class="kicker">Abstract</p>
+          <p class="abstract-text">Geospatial agents can execute valid tool calls yet answer the wrong question. <strong>Correcting these failures requires distinguishing errors in the intended workflow from errors in its execution.</strong> We introduce GeoTENET, a plan-execute-review framework that makes this distinction explicit. A planner specifies operations and their dependencies, while an executor grounds tool arguments in observations as they become available. A frozen reviewer compares the plan, selected tool results, and final answer against the question and visual evidence, directing re-execution for action-level errors or replanning for workflow-level failures. We train both roles on 14,538 paired examples reconstructed from OpenEarthAgent trajectories, using step references to keep plans independent of execution-derived values. We also upgrade OpenEarthAgent’s perception tools to strengthen visual evidence. Controlled ablations show that review improves answer accuracy by 7.10 points with updated tools, while upgrading the tools adds 10.85 points with all three roles fixed. GeoTENET achieves the highest answer accuracy among compared agents on OpenEarthAgent, DORA, and Earth-Bench, transferring the same planner and executor adapters to both external benchmarks without further training. Our code and models will be released.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo video ------------------------------------------------------- -->
+    <section class="section section-demo" id="demo">
+      <div class="shell">
+        <div class="section-head">
+          <div class="kicker">Demo</div>
+          <h2>GeoTENET in action</h2>
+          <p class="lede">A replay of recorded GeoTENET runs on two questions from the OpenEarthAgent training split (not test questions), each corrected by the reviewer (once at the plan check, once at the answer check), followed by the benchmark results.</p>
+        </div>
+        <div class="demo-grid demo-one">
+          <figure class="vid vid-action">
+            <div class="vid-frame">
+              <video controls playsinline preload="metadata" aria-label="GeoTENET in action (video)" poster="assets/video/demo_poster.jpg" width="1920" height="1080">
+                <source src="assets/video/demo.mp4" type="video/mp4">
+                Your browser cannot play this video; <a href="assets/video/demo.mp4">download it (MP4)</a>.
+              </video>
+            </div>
+            <figcaption><span class="vid-t"><b>Two map questions, then the benchmark results</b><span>Copenhagen: the plan check catches a 2000 m buffer where the question asks for 1000 m, and the plan is rewritten before execution. Yosemite: the answer check catches two schools assigned to fuel stations outside the 3000 m radius, and a repair call corrects the answer.</span></span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Method ----------------------------------------------------------- -->
+    <section class="section" id="method">
+      <div class="shell">
+        <div class="section-head">
+          <div class="kicker">Method</div>
+          <h2>Plan, execute, review</h2>
+          <p class="lede">The planner specifies operations and dependencies, while the executor resolves observation-dependent arguments and executes tool calls. A frozen reviewer checks the plan before execution, selected tool results, and the final answer, requesting action-level re-execution or workflow-level replanning within a fixed intervention budget.</p>
+          <ul class="role-key" aria-label="Roles">
+            <li class="planner">Planner</li>
+            <li class="executor">Executor</li>
+            <li class="reviewer">Reviewer</li>
+          </ul>
+        </div>
+        <div class="seg fig-tabs" role="tablist" aria-label="Figure">
+          <button type="button" role="tab" id="tab-fig2" aria-controls="fig-2" aria-selected="true">Overview of GeoTENET</button>
+          <button type="button" role="tab" id="tab-fig1" aria-controls="fig-1" aria-selected="false">Why separate planning and execution</button>
+        </div>
+        <figure class="panel figure" id="fig-2" role="tabpanel" aria-labelledby="tab-fig2">
+          <img src="assets/figures/fig2_overview.png" alt="Overview of GeoTENET. (a) The fine-tuned planner proposes a plan before execution, the fine-tuned executor produces tool results and a draft answer, and the frozen reviewer, which also sees the input image, runs a plan check, a tool-result check and an answer check; after each check it chooses to accept, re-execute or re-plan. (b) Example: for a pool surface-area question, the planner's plan detects a pool box and computes box area, which includes background; the reviewer re-plans to segment pool pixels." width="3505" height="1994">
+          <figcaption><strong>Overview of GeoTENET.</strong> (a) Agent interactions at three review stages. The frozen reviewer receives textual context and input images and selects an intervention permitted at the current stage. Replanning revises the workflow; re-execution returns to the executor. Tool-result review is invoked only when triggered. (b) A worked example of plan review: the reviewer identifies the use of bounding-box area, and a re-plan revises the workflow to compute segmented pool area. Region outlines are illustrative. <span class="muted">(Paper, Figure 2.)</span></figcaption>
+        </figure>
+        <figure class="panel figure" id="fig-1" role="tabpanel" aria-labelledby="tab-fig1" hidden>
+          <img src="assets/figures/fig1_teaser.jpg" alt="Flood-response question: calculate the total length of road segments classified as flooded (reference 5.89 km). Left, the Qwen3.8-27B single agent segments road damage, extracts centerlines of all road classes and measures 11.05 km, including intact roads. Right, GeoTENET-27B: the reviewer's plan check replaces region perimeters with road centerlines, the executor measures 11.05 km (intact plus flooded), and the answer check re-executes on flooded roads only, giving 5.98 km." width="3503" height="1825" loading="lazy">
+          <figcaption><strong>Separating planning and execution enables grounded recovery.</strong> The single agent falsely includes intact roads (11.05 km). GeoTENET reviews the plan to use road centerlines and the answer to exclude intact roads (5.98 km; reference: 5.89 km). <span class="muted">(Paper, Figure 1.)</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Tools (paper Sec. 3.4, 4.5, Appendix B, Figures S1-S3) -------- -->
+    <section class="section" id="tools">
+      <div class="shell">
+        <div class="section-head">
+          <div class="kicker">Tools</div>
+          <h2>Updated perception tools</h2>
+          <p class="lede">GeoTENET retains the tool-call interface while changing how selected observations are produced. Since reasoning and review depend on evidence quality, OpenEarthAgent’s perception tools are upgraded through query-based detector selection, building-level damage records, context-preserving region descriptions and updated OCR. These changes modify the observations available to the executor and reviewer.</p>
+        </div>
+        <div class="tiles">
+          <div class="tile"><b class="up">+10.85</b><span>points of answer accuracy from the updated tools, with the trained planner and executor and review on</span></div>
+          <div class="tile"><b class="up">+7.67</b><span>points from the updated tools without review</span></div>
+          <div class="tile"><b>61.1</b><span>utility of the trained detection router, against 13.5 for GroundingDINO, the original detector</span></div>
+          <div class="tile"><b>54.86%</b><span>on change questions with the building table, against 27.69% with TEOChat, the original change tool</span></div>
+        </div>
+        <div class="seg wrap fig-tabs" role="tablist" aria-label="Updated tools">
+          <button type="button" role="tab" id="tab-s1" aria-controls="fig-s1" aria-selected="true">Detection router</button>
+          <button type="button" role="tab" id="tab-s2" aria-controls="fig-s2" aria-selected="false">Change detection</button>
+          <button type="button" role="tab" id="tab-s3" aria-controls="fig-s3" aria-selected="false">Region attributes and OCR</button>
+        </div>
+        <figure class="panel figure" id="fig-s1" role="tabpanel" aria-labelledby="tab-s1">
+          <img src="assets/figures/figS1_router.jpg" alt="TextToBbox with a query-conditioned detection router. For the query 'The large storage tank', frozen candidate detectors return boxes: ITC-OVAD and Rex-Omni box both tanks, GroundingDINO returns a merged box, and RSCoVLM boxes only the large tank. The fine-tuned router (Qwen3.8-27B with LoRA), given the image and the query, picks one candidate, here RSCoVLM's box, or the empty set." width="4132" height="1326" loading="lazy">
+          <figcaption><strong>Query-conditioned detection router.</strong> Frozen detectors propose candidate boxes, and the fine-tuned router, given the image and the query, picks one candidate or the empty set (G); four candidates of a router validation example are shown. Only RSCoVLM (F) isolates the large tank, and its box is returned unchanged. <span class="muted">(Paper, Figure S1.)</span></figcaption>
+          <div class="facts">
+            <div><span class="k">Candidates</span>GroundingDINO, LAE-DINO, Rex-Omni, SAM3, RSCoVLM and ITC-OVAD, or an empty set. Selected boxes also prompt SAM2 segmentation.</div>
+            <div><span class="k">Router data</span>19,220 training and 1,772 validation image-query requests; evaluation on 2,452 requests over 2,313 images from ten datasets.</div>
+            <div><span class="k">Utility</span><b>61.1</b> for the trained router, against 13.5 for GroundingDINO, the original OpenEarthAgent detector, and 45.5 for RSCoVLM.</div>
+          </div>
+        </figure>
+        <figure class="panel figure" id="fig-s2" role="tabpanel" aria-labelledby="tab-s2" hidden>
+          <img src="assets/figures/figS2_change.jpg" alt="Building-level ChangeDetection. Offline, once per image pair, pretrained models produce footprints (xView2 ensembles), boundaries (dinov3-hot), instances (SAM3) and pixel damage (xView2 damage); post-processing separates buildings and assigns each its majority damage class, giving a building table with id, damage class, box and centroid. At call time, Qwen3.8-27B reads the query 'How many buildings were destroyed?', selects records (destroyed) and writes an answer template whose count and boxes are filled from the table: 6 buildings were destroyed." width="4132" height="2034" loading="lazy">
+          <figcaption><strong>Building-level change detection.</strong> Offline, published models predict building footprints, boundaries, instance masks, and per-pixel damage for each image pair; post-processing separates individual buildings and assigns each its majority damage class, which gives the building table. At call time, the frozen backbone selects records and writes an answer template, and the tool fills in the count and boxes of the selected records. Thumbnails show the actual outputs for part of one xBD image pair. <span class="muted">(Paper, Figure S2.)</span></figcaption>
+          <div class="facts">
+            <div><span class="k">Records</span>A vision-language model selects relevant records, and programmatic operations compute the requested counts and coordinates. This reduces reliance on free-text arithmetic and value copying, although answers still depend on the predicted records and their selection.</div>
+            <div><span class="k">Evaluation data</span>1,000 questions from 500 xBD pairs held out from damage-model training.</div>
+            <div><span class="k">Overall</span><b>27.69%</b> with TEOChat, the original OpenEarthAgent change tool, and <b>54.86%</b> with the building table.</div>
+            <div><span class="k">Counts and boxes</span>Count MAE falls from 40.13 to 6.11 buildings, and box F1 rises from 5.00% to 70.13%.</div>
+          </div>
+        </figure>
+        <figure class="panel figure" id="fig-s3" role="tabpanel" aria-labelledby="tab-s3" hidden>
+          <img src="assets/figures/figS3_region.jpg" alt="RegionAttributeDescription. From an input image and box with the attribute 'color', three views of the target (marked scene, surroundings and close-up) go to the frozen Qwen3.8-27B, which describes the target: answer white, evidence white roof and hood. For damage attributes, the prompt adds xBD class definitions (single image) and, with an aligned pre-event image, a pre-event view and the table class." width="4132" height="1326" loading="lazy">
+          <figcaption><strong>Region-attribute description.</strong> The frozen backbone answers from three views of the queried box; for damage attributes, the prompt adds class definitions and, with an aligned pre-event image, the pre-event view and the building’s damage class from the building table. <span class="muted">(Paper, Figure S3.)</span></figcaption>
+          <div class="facts">
+            <div><span class="k">Evaluation data</span>145 color, 143 heading and 200 damage queries.</div>
+            <div><span class="k">Heading</span>Adding the whole image and surroundings raises exact heading accuracy from 72.73% to <b>81.82%</b>.</div>
+            <div><span class="k">Damage</span>Exact damage accuracy reaches <b>36.50%</b> with multiple views, against 32.50% for the original crop setting.</div>
+            <div><span class="k">OCR (separate tool)</span>HunyuanOCR-1.5 replaces EasyOCR: aerial text-spotting F1 rises from 2.08 to <b>33.33</b>.</div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Results --------------------------------------------------------- -->
+    <section class="section" id="results">
+      <div class="shell">
+        <div class="section-head">
+          <div class="kicker">Results</div>
+          <h2>Explore the results</h2>
+          <p class="lede">The same planner and executor adapters, trained only on OpenEarthAgent trajectories, transfer to DORA and Earth-Bench with their tool descriptions. Pick a benchmark, sort any column, and open a row for its standard errors or source.</p>
+        </div>
+        <div class="controls">
+          <div class="seg wrap" role="group" aria-label="Benchmark" id="bench-filter"></div>
+          <div class="seg" role="group" aria-label="Comparison" id="variant-filter" hidden></div>
+        </div>
+        <p class="table-cap" id="table-cap" aria-live="polite"></p>
+        <div class="tiles" id="result-tiles" aria-live="polite"></div>
+        <div class="panel results-panel">
+          <div class="results-wrap">
+            <table class="results" id="results-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="legend under">
+          <span class="heat-scale">Lowest <i style="background: var(--h0)"></i><i style="background: var(--h1)"></i><i style="background: var(--h2)"></i><i style="background: var(--h3)"></i><i style="background: var(--h4)"></i><i style="background: var(--h5)"></i> Highest, within each column</span>
+          <span id="best-legend"><b>Bold</b>: best in the column</span>
+          <span>Green outline: GeoTENET</span>
+          <span id="table-note"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Findings -------------------------------------------------------- -->
+    <section class="section" id="findings">
+      <div class="shell">
+        <div class="section-head">
+          <div class="kicker">Findings</div>
+          <h2>What the ablations show</h2>
+        </div>
+        <div class="findings">
+          <article class="panel finding">
+            <span class="rq-num">Q1</span>
+            <h3>Does role-specific training help?</h3>
+            <div class="big"><span class="num">75.95 <small>vs</small> 72.29</span><span class="cap">% Ans with both roles tuned against both zero-shot, without review</span></div>
+            <p>Tuning both roles improves both measures, and erroneous tool calls fall by 88.4%.</p>
+            <button type="button" class="more-btn" aria-expanded="false">Details</button>
+            <ul class="more-list" hidden>
+              <li>Single-role tuning adds 2.47–2.63 points, but planner tuning removes more erroneous calls (67.4% versus 34.9%).</li>
+              <li>Five-shot in-context learning for both zero-shot roles reaches 73.17% Ans, against 75.95% when both roles are tuned.</li>
+              <li>Structured step-list plans raise Ans from 69.89% to 75.95% over the original single-agent thought used as the plan.</li>
+            </ul>
+          </article>
+          <article class="panel finding">
+            <span class="rq-num">Q2</span>
+            <h3>When does decomposition help?</h3>
+            <div class="big"><span class="num">+7.10 <small>vs</small> +1.76</span><span class="cap">points from review for the tuned Planner-Executor against the tuned single agent</span></div>
+            <p>Without review, the Planner-Executor does not improve over the single agent; failure recovery is better grounded when an explicit plan is separated from its execution trajectory.</p>
+            <button type="button" class="more-btn" aria-expanded="false">Details</button>
+            <ul class="more-list" hidden>
+              <li>Without review: 72.29% versus 76.34% with zero-shot roles, and 75.95% versus 76.20% with tuned roles.</li>
+              <li>Review adds 6.71 and 7.10 points to the zero-shot and tuned Planner-Executor, but only 1.52 and 1.76 to the single agents.</li>
+              <li>The larger increments arise from the plan and answer checks; for the tuned roles, the plan check alone raises Ans from 75.95% to 80.42%.</li>
+              <li>Review on commercial single agents changes Ans by +4.23 (GPT-5.2), +1.49 (GPT-5.5), +1.12 (Claude Opus 4.8) and −1.20 points (Gemini 3.1 Pro).</li>
+              <li>Adding review increases mean runtime from 1.75 to 2.55 minutes per record.</li>
+            </ul>
+          </article>
+          <article class="panel finding">
+            <span class="rq-num">Q3</span>
+            <h3>Do updated tools help independently of review?</h3>
+            <div class="big"><span class="num">+10.85</span><span class="cap">points of Ans from the updated tools with review (+7.67 without), trained planner and executor fixed</span></div>
+            <p>Review also gains more with the updated tools (7.10 versus 3.92 points), and the two changes together add 14.77 points.</p>
+            <button type="button" class="more-btn" aria-expanded="false">Details</button>
+            <ul class="more-list" hidden>
+              <li>Original tools without review: 68.28% Ans; updated tools with review: 83.05%.</li>
+              <li>Updated tools alone raise Gen from 87.76% to 89.80%; with review, Gen reaches 93.88%.</li>
+            </ul>
+          </article>
+          <article class="panel finding">
+            <span class="rq-num">Q4</span>
+            <h3>Does each perception upgrade help on its own task?</h3>
+            <div class="big"><span class="num">61.1 <small>vs</small> 13.5</span><span class="cap">detection utility of the trained router against GroundingDINO, the original detector</span></div>
+            <p>Each updated tool improves on its own task. Small-object perception remains a limitation.</p>
+            <button type="button" class="more-btn" aria-expanded="false">Details</button>
+            <ul class="more-list" hidden>
+              <li>With identical candidates, the router also exceeds zero-shot routing (57.0), so the gain is not from the candidate pool alone.</li>
+              <li>The building table raises change-question Overall from 27.69% to 54.86%; count MAE falls from 40.13 to 6.11 buildings.</li>
+              <li>Multiple views raise heading accuracy from 72.73% to 81.82% and damage accuracy to 36.50%.</li>
+              <li>HunyuanOCR-1.5 raises text-spotting F1 from 2.08 to 33.33 on aerial images.</li>
+            </ul>
+          </article>
+        </div>
+        <!-- PLACEHOLDER: paper link (same as the Paper button). Replace href="#" with the arXiv URL and remove the title and "(link coming soon)". -->
+        <p class="paper-cta">The full analysis, including the evaluation protocols, recovery settings and prompts, is in the <a href="#" title="coming soon">paper</a> (link coming soon).</p>
+      </div>
+    </section>
+
+    <!-- Analysis --------------------------------------------------------- -->
+    <section class="section" id="analysis">
+      <div class="shell">
+        <div class="section-head">
+          <div class="kicker">Analysis</div>
+          <h2>Review, tools and cost</h2>
+          <p class="lede">Agent ablations use a fixed random sample of 400 OpenEarthAgent records with updated tools, where Ans covers 351 text questions; each perception tool is evaluated on its own task. Hover, tap or focus a row for its numbers.</p>
+        </div>
+        <div class="seg wrap chart-tabs" role="tablist" aria-label="Chart">
+          <button type="button" role="tab" id="tab-review" aria-controls="review-chart" aria-selected="true">Review gains</button>
+          <button type="button" role="tab" id="tab-checks" aria-controls="checks-chart" aria-selected="false">Reviewer checks</button>
+          <button type="button" role="tab" id="tab-commercial" aria-controls="commercial-chart" aria-selected="false">Commercial agents</button>
+          <button type="button" role="tab" id="tab-tools" aria-controls="tools-chart" aria-selected="false">Tools and review</button>
+          <button type="button" role="tab" id="tab-icl" aria-controls="icl-chart" aria-selected="false">Fine-tuning vs. ICL</button>
+          <button type="button" role="tab" id="tab-router" aria-controls="router-chart" aria-selected="false">Detection router</button>
+          <button type="button" role="tab" id="tab-runtime" aria-controls="runtime-chart" aria-selected="false">Runtime</button>
+          <button type="button" role="tab" id="tab-perception" aria-controls="perception-panel" aria-selected="false">Perception tools</button>
+        </div>
+        <div class="panel chart" id="review-chart" role="tabpanel" aria-labelledby="tab-review">
+          <p class="chart-sub">Answer accuracy (%) without review (open circle) and with review (filled); the tail gives the review gain in points. Dual roles share the indicated training regime; tuned dual + review is GeoTENET (paper, Figure 3).</p>
+          <div class="chart-body"></div>
+        </div>
+        <div class="panel chart" id="checks-chart" role="tabpanel" aria-labelledby="tab-checks" hidden>
+          <p class="chart-sub">Checks enabled cumulatively from top to bottom, with both planner and executor zero-shot or both tuned; the tail gives the gain over the preceding row in points. These increments are conditional on the preceding checks (paper, Table S6).</p>
+          <div class="chart-body"></div>
+        </div>
+        <div class="panel chart" id="commercial-chart" role="tabpanel" aria-labelledby="tab-commercial" hidden>
+          <p class="chart-sub">Commercial single agents without (open circle) and with our reviewer (filled), on the 351 text questions of the 400-record set; the tail gives the review gain in points (paper, Figure S7). For the tuned single agent, review adds 1.76 points (Figure 3).</p>
+          <div class="chart-body"></div>
+        </div>
+        <div class="panel chart" id="tools-chart" role="tabpanel" aria-labelledby="tab-tools" hidden>
+          <div class="seg" id="tools-mode" role="group" aria-label="Metric">
+            <button type="button" data-mode="Ans" aria-pressed="true">Ans</button>
+            <button type="button" data-mode="Gen" aria-pressed="false">Gen</button>
+          </div>
+          <p class="chart-sub">The trained planner and executor are fixed; original OpenEarthAgent tools or updated tools, without or with the reviewer. The tail gives the gain over the first row in points (paper, Table 6).</p>
+          <div class="chart-body"></div>
+        </div>
+        <div class="panel chart" id="icl-chart" role="tabpanel" aria-labelledby="tab-icl" hidden>
+          <p class="chart-sub">Without fine-tuning, both roles receive k fixed training demonstrations; all settings omit review. The tail gives the gain over the zero-shot baseline (72.29%) in points. The comparison favors fine-tuning over the tested demonstration configurations, not all possible ICL strategies (paper, Figure S6).</p>
+          <div class="chart-body"></div>
+        </div>
+        <div class="panel chart" id="router-chart" role="tabpanel" aria-labelledby="tab-router" hidden>
+          <div class="seg wrap" id="router-mode" role="group" aria-label="Query type"></div>
+          <p class="chart-sub">Utility (×100) on 2,452 requests: a single box matching at IoU 0.5 for single-object and referring queries, F1 at IoU 0.5 for lists, and an empty output for absent queries. Oracle picks the best candidate per request; a dash marks an unavailable candidate, scored as zero (paper, Table S10).</p>
+          <div class="chart-body"></div>
+        </div>
+        <div class="panel chart" id="runtime-chart" role="tabpanel" aria-labelledby="tab-runtime" hidden>
+          <p class="chart-sub">End-to-end time in minutes per record on 100 stratified records, one request at a time on one 8×H200 node: bars give the mean, the tail the median. Hover or focus a row for the mean time by component, model calls and rounds (paper, Table S7).</p>
+          <div class="chart-body"></div>
+        </div>
+        <div class="panel chart" id="perception-panel" role="tabpanel" aria-labelledby="tab-perception" hidden>
+          <p class="chart-sub">Each updated tool on its own task. Bold green row: the deployed GeoTENET tool.</p>
+          <div class="minis" id="minis"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Examples (static browser: tabs and arrows, no autoplay) ------------ -->
+    <section class="section" id="examples">
+      <div class="shell">
+        <div class="section-head">
+          <div class="kicker">Examples</div>
+          <h2>Where the checks act</h2>
+          <p class="lede">Two of the paper’s qualitative examples, from OpenEarthAgent and DORA v1.1, compare GeoTENET with zero-shot Qwen3.8-27B and the strongest API model. For GeoTENET, the plan, the tool calls and each check of the reviewer are shown in order; for the other models, only their final answer.</p>
+        </div>
+        <div class="ex-nav">
+          <div class="seg" role="tablist" aria-label="Example" id="ex-tabs"></div>
+          <div class="ex-arrows">
+            <button type="button" class="pbtn" id="ex-prev" aria-label="Previous example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <span class="ex-count" id="ex-count" aria-live="polite"></span>
+            <button type="button" class="pbtn" id="ex-next" aria-label="Next example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div id="ex-panels"></div>
+        <p class="player-note">Each example links to its full figure in the paper, with the tool calls of every system.</p>
+      </div>
+    </section>
+
+    <!-- Citation -------------------------------------------------------- -->
+    <section class="section" id="citation">
+      <div class="shell">
+        <div class="section-head">
+          <div class="kicker">Citation</div>
+          <h2>BibTeX</h2>
+        </div>
+        <div class="panel bib">
+          <button type="button" class="copy" id="copy-bib">Copy</button>
+          <!-- PLACEHOLDER: arXiv identifier. Replace XXXX.XXXXX in the journal field once the paper is on arXiv. -->
+<pre id="bibtex">@article{abouelhadid2026geotenet,
+  title   = {{GeoTENET}: When Plans Meet Evidence in Geospatial Agentic Reasoning},
+  author  = {Abouelhadid, Mohamed Atef and Munir, Muhammad Akhtar and
+             Khan, Fahad Shahbaz and Khan, Salman},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <img src="assets/brand/mbzuai.png" alt="MBZUAI" width="90" height="30">
+      <p>Mohamed bin Zayed University of AI · Linköping University · Australian National University</p>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="#results">Results</a>
+        <a href="#examples">Examples</a>
+        <a href="#citation">Citation</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
