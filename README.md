@@ -6,9 +6,8 @@
 
 <sup>1</sup>Mohamed bin Zayed University of AI, United Arab Emirates · <sup>2</sup>Linköping University, Sweden · <sup>3</sup>Australian National University, Australia
 
-<!-- PLACEHOLDER: paper badge. Replace the badge text "coming soon" with the arXiv id and the link (#) with the arXiv URL. -->
 [![Project page](https://img.shields.io/badge/Project-Page-1a6599?style=flat-square)](https://mbzuai-oryx.github.io/GeoTENET/)
-[![Paper](https://img.shields.io/badge/arXiv-coming%20soon-b31b1b?style=flat-square)](#)
+[![Paper](https://img.shields.io/badge/arXiv-2612.39907-b31b1b?style=flat-square)](https://arxiv.org/abs/2612.39907)
 [![Adapters](https://img.shields.io/badge/Adapters-Hugging%20Face-f2a900?style=flat-square)](https://huggingface.co/mx297/GeoTENET-e2-adapters)
 [![Data](https://img.shields.io/badge/Data-Hugging%20Face-e07b00?style=flat-square)](https://huggingface.co/datasets/mx297/GeoTENET-data)
 [![Cite](https://img.shields.io/badge/Cite-BibTeX-3a8f5c?style=flat-square)](#citation)
@@ -211,13 +210,12 @@ downloaded on first use), written to `output/train/<role>/lora_adapter`. To eval
 
 ## Citation
 
-<!-- PLACEHOLDER: arXiv identifier. Replace XXXX.XXXXX once the paper is on arXiv. -->
 ```bibtex
 @article{abouelhadid2026geotenet,
   title   = {{GeoTENET}: When Plans Meet Evidence in Geospatial Agentic Reasoning},
   author  = {Abouelhadid, Mohamed Atef and Munir, Muhammad Akhtar and
              Khan, Fahad Shahbaz and Khan, Salman},
-  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  journal = {arXiv preprint arXiv:2612.39907},
   year    = {2026}
 }
 ```
