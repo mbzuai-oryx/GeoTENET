@@ -1,0 +1,26 @@
+# GeoTENET configuration. Copy this file to configs/geotenet.yaml and edit it; `geotenet` reads configs/geotenet.yaml
+# (or the file given with --config, or this example when neither exists). Relative paths are relative to the
+# repository root; "~" is expanded. An empty key is taken from the environment variable of the same name.
+
+paths:
+  models: models                  # model weights (`geotenet setup` downloads them here)
+  data: data                      # benchmark data
+  output: output                  # runs and scores
+
+models:
+  adapters: ""                    # your own adapters: a folder with planner/, executor/ and router/ (empty: the released ones)
+
+gpu: "0"                          # the GPU of a run; each run needs one whole GPU
+
+keys:
+  openai_api_key: ""              # OPENAI_API_KEY: the GPT-5.5 judge of OpenEarthAgent; Earth-Bench's InstructSAM tool
+  serper_api_key: ""              # SERPER_API_KEY: the web-search tool (serper.dev)
+  gee_key_file: ""                # GEE_KEY_FILE: the JSON key file of a Google Earth Engine service account (index tools)
+
+tools:
+  change_detection: cache         # ChangeDetection's building tables: cache (shipped: the OpenEarthAgent test pairs) or
+                                  # live (built for your run's image pairs; slower, extra environments and weights)
+
+overpass:                         # optional: a frozen local OpenStreetMap server (scripts/overpass/README.md)
+  db_dir: ""
+  exec_dir: ""

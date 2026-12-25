@@ -1,0 +1,227 @@
+# The tool server on OpenEarthAgent: the controller and 22 workers (21 tools and the BaseModel service); workers without
+# conda_env run in geotenet-tools.
+# Placeholders (a dollar sign and a variable name in braces) are filled by scripts/render_config.py; ports are shifted by --port-base - 20001.
+base_dir: ${RUN_DIR}/worker_cwd
+log_folder: ${RUN_DIR}/worker_logs
+tools_output_dir: ${RUN_DIR}/artifacts
+default_calculate_gpus: 1
+default_calculate_cpus: 16
+default_control_cpus: 2
+default_control_gpus: 0
+retry_interval: 1
+request_timeout: 10
+controller_config:
+  worker_name: controller
+  job_name: controller
+  calculate_type: control
+  cmd:
+    script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/controller.py
+    port: 20001
+    host: 127.0.0.1
+tool_worker_config:
+- Calculator:
+    worker_name: Calculator
+    job_name: calculator
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/Calculator_worker.py
+      port: 20002
+      host: 127.0.0.1
+- OCR:
+    worker_name: OCR
+    job_name: ocr
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/detection/ocr_worker.py
+      host: 127.0.0.1
+      port: 20003
+      ocr-config: ${RUN_DIR}/config/ocr.json
+    conda_env: ${GEOTENET_CONDA_ENVS}/${GEOTENET_ENV_TOOLS}
+- DrawBox:
+    worker_name: DrawBox
+    job_name: draw_box
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/DrawBox_worker.py
+      port: 20004
+      host: 127.0.0.1
+      save_path: ${RUN_DIR}/tool_artifacts
+- AddText:
+    worker_name: AddText
+    job_name: add_text
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/AddText_worker.py
+      port: 20005
+      host: 127.0.0.1
+      save_path: ${RUN_DIR}/tool_artifacts
+- GoogleSearch:
+    worker_name: GoogleSearch
+    job_name: google_search
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/GoogleSearch_worker.py
+      port: 20006
+      host: 127.0.0.1
+      # "ENV": the worker reads SERPER_API_KEY from its environment (never put the key in this file).
+      api-key: ENV
+- Plot:
+    worker_name: Plot
+    job_name: plot
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/Plot_worker.py
+      port: 20007
+      host: 127.0.0.1
+      save_path: ${RUN_DIR}/tool_artifacts
+- Solver:
+    worker_name: Solver
+    job_name: solver
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/Solver_worker.py
+      port: 20008
+      host: 127.0.0.1
+- TextToBbox:
+    worker_name: TextToBbox
+    job_name: text_to_bbox
+    calculate_type: control
+    cmd:
+      # Detector router (router LoRA on the resident Qwen server) over six detectors; runs under the vLLM env.
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/detection/router_worker.py
+      port: 20009
+      host: 127.0.0.1
+      worker-python: ${GEOTENET_CONDA_ENVS}/${GEOTENET_ENV_VLLM}/bin/python
+      routing-config: ${RUN_DIR}/config/vlm_routing.json
+      routing-trace: ${EVAL_WORKER_LOG_DIR}/texttobbox_routing.jsonl
+- BaseModel:
+    worker_name: BaseModel
+    job_name: base_model
+    calculate_type: control
+    cmd:
+      # No weights: forwards to the TextToBbox worker, which owns the shared base-model client.
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/detection/basemodel_proxy.py
+      port: 20010
+      host: 127.0.0.1
+- ImageDescription:
+    worker_name: ImageDescription
+    job_name: image_description
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/ImageDescription_worker.py
+      port: 20011
+      host: 127.0.0.1
+- RegionAttributeDescription:
+    worker_name: RegionAttributeDescription
+    job_name: region_attribute_description
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/RegionAttributeDescription_worker.py
+      port: 20012
+      host: 127.0.0.1
+      tables-index: ${CD_TABLES_INDEX}
+      request-timeout: 840
+    conda_env: ${GEOTENET_CONDA_ENVS}/${GEOTENET_ENV_TOOLS}
+- CountGivenObject:
+    worker_name: CountGivenObject
+    job_name: count_given_object
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/CountGivenObject_worker.py
+      port: 20013
+      host: 127.0.0.1
+- SegmentObjectPixels:
+    worker_name: SegmentObjectPixels
+    job_name: segment_object_pixels
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/SegmentObjectPixels_worker.py
+      port: 20014
+      host: 127.0.0.1
+      BaseModel-server: TextToBbox
+      sam_model_path: ${MODELS_DIR}/sam2/sam2.1_hiera_large.pt
+      sam_model_config: ${GEOTENET_ROOT}/third_party/sam2/configs/sam2.1/sam2.1_hiera_l.yaml
+- ChangeDetection:
+    worker_name: ChangeDetection
+    job_name: change_detection
+    calculate_type: control
+    conda_env: ${GEOTENET_CONDA_ENVS}/${GEOTENET_ENV_CD}
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/ChangeDetection_worker.py
+      port: 20015
+      host: 127.0.0.1
+      tables-index: ${CD_TABLES_INDEX}
+- ObjectDetection:
+    worker_name: ObjectDetection
+    job_name: object_detection
+    calculate_type: control
+    conda_env: ${GEOTENET_CONDA_ENVS}/${GEOTENET_ENV_OD}
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/ObjectDetection_worker.py
+      port: 20016
+      host: 127.0.0.1
+      model-path: ${MODELS_DIR}/lae_dino/lae_dino_swint_lae1m-28ca3a15.pth
+      model-config: ${GEOTENET_ROOT}/third_party/mmdetection_lae/configs/lae_dino/lae_dino_swin-t_pretrain_LAE-1M.py
+- GetAreaBoundary:
+    worker_name: GetAreaBoundary
+    job_name: get_area_boundary
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/GetAreaBoundary_worker.py
+      port: 20017
+      host: 127.0.0.1
+      save_path: ${RUN_DIR}/tool_artifacts
+- AddPoisLayer:
+    worker_name: AddPoisLayer
+    job_name: add_pois_layer
+    calculate_type: control
+    cmd:
+      # Overpass endpoints come from OVERPASS_ENDPOINTS (scripts/start_tools.sh; local server first, public fallbacks).
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/AddPoisLayer_worker.py
+      port: 20018
+      host: 127.0.0.1
+- ComputeDistance:
+    worker_name: ComputeDistance
+    job_name: compute_distance
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/ComputeDistance_worker.py
+      port: 20019
+      host: 127.0.0.1
+- DisplayOnMap:
+    worker_name: DisplayOnMap
+    job_name: display_on_map
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/DisplayOnMap_worker.py
+      port: 20020
+      host: 127.0.0.1
+      save_path: ${RUN_DIR}/tool_artifacts
+- AddIndexLayer:
+    worker_name: AddIndexLayer
+    job_name: add_index_layer
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/AddIndexLayer_worker.py
+      port: 20021
+      host: 127.0.0.1
+      # Google Earth Engine service account and its JSON key (keys in configs/geotenet.yaml).
+      service_account: '${GEE_SERVICE_ACCOUNT}'
+      key_file: '${GEE_KEY_FILE}'
+- ComputeIndexChange:
+    worker_name: ComputeIndexChange
+    job_name: compute_index_change
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/ComputeIndexChange_worker.py
+      port: 20022
+      host: 127.0.0.1
+- ShowIndexLayer:
+    worker_name: ShowIndexLayer
+    job_name: show_index_layer
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/ShowIndexLayer_worker.py
+      port: 20023
+      host: 127.0.0.1
+      save_path: ${RUN_DIR}/tool_artifacts

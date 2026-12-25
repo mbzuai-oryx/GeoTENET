@@ -1,0 +1,607 @@
+[
+ {
+  "type": "function",
+  "function": {
+   "name": "Calculator",
+   "description": "Evaluate one valid Python mathematical expression.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "expression": {
+      "type": "string",
+      "description": "One Python math expression. Use ** for exponentiation."
+     }
+    },
+    "required": [
+     "expression"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "OCR",
+   "description": "Extract all visible text and its pixel bounding boxes from the current image.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "DrawBox",
+   "description": "Draw one pixel bounding box on the current image.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "bbox": {
+      "type": "string",
+      "description": "Pixel bounding box formatted as '(x1,y1,x2,y2)'."
+     },
+     "annotation": {
+      "type": "string",
+      "description": "Optional short label for the box."
+     }
+    },
+    "required": [
+     "bbox"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "AddText",
+   "description": "Overlay text on the current image.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "position": {
+      "type": "string",
+      "description": "Preset lt, mm, rb, or a pixel point formatted as '(x,y)'."
+     },
+     "color": {
+      "type": "string"
+     },
+     "font_size": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "text",
+     "position"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "GoogleSearch",
+   "description": "Search the web and return matching textual results.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     },
+     "k": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "Plot",
+   "description": "Execute Python code defining solution() that returns a matplotlib figure.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "command"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "Solver",
+   "description": "Execute Python or SymPy code defining solution() that returns a string result. Use for lists, coordinates, filtering, selection, or equations.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "command"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "TextToBbox",
+   "description": "Detect current-image regions matching a text description and return boxes with confidence scores.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "top1": {
+      "type": "boolean"
+     },
+     "box_threshold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "text_threshold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "ImageDescription",
+   "description": "Describe the current aerial or satellite image in detail.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "RegionAttributeDescription",
+   "description": "Describe a visible attribute in the whole current image or one specified image region.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "attribute": {
+      "type": "string"
+     },
+     "bbox": {
+      "type": "string",
+      "description": "Pixel bounding box formatted as '(x1,y1,x2,y2)'."
+     }
+    },
+    "required": [
+     "attribute"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "CountGivenObject",
+   "description": "Count objects in the whole current image or inside one pixel bounding box.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "bbox": {
+      "type": "string",
+      "description": "Pixel bounding box formatted as '(x1,y1,x2,y2)'."
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "ChangeDetection",
+   "description": "Compare the current pre-event and post-event images according to the request.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "SegmentObjectPixels",
+   "description": "Segment matching objects in the current image and return per-object or total pixel counts.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "flag": {
+      "type": "boolean",
+      "description": "True for per-object counts; false for one total."
+     }
+    },
+    "required": [
+     "text",
+     "flag"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "ObjectDetection",
+   "description": "Detect objects in the current image and return boxes, labels, and confidence scores.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string",
+      "description": "Optional object vocabulary or description."
+     },
+     "top1": {
+      "type": "boolean"
+     },
+     "box_threshold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "GetAreaBoundary",
+   "description": "Create an area-boundary GeoPackage from a place name or geographic bounding box.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "area": {
+      "oneOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 4,
+        "maxItems": 4
+       }
+      ],
+      "description": "Place name or [west,south,east,north] geographic coordinates."
+     },
+     "buffer_m": {
+      "type": "number",
+      "minimum": 0
+     }
+    },
+    "required": [
+     "area"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "AddPoisLayer",
+   "description": "Add named OSM features inside the current area boundary from an OSM tag query. Multiple query fields use AND matching.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "OSM tag query. Use an object for every category search; never encode a category as a free-form string. Multiple fields use AND matching, while a list value matches any listed value for that tag.",
+      "additionalProperties": {
+       "oneOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "minItems": 1
+        }
+       ]
+      }
+     },
+     "layer_name": {
+      "type": "string"
+     },
+     "count": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "query",
+     "layer_name"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "ComputeDistance",
+   "description": "Compute distances between source and target layers in the current GeoPackage. top limits targets per source.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "src_layer": {
+      "type": "string"
+     },
+     "tar_layer": {
+      "type": "string"
+     },
+     "top": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "src_layer",
+     "tar_layer"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "DisplayOnMap",
+   "description": "Render selected layers from the current GeoPackage on a basemap.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "layers": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "description": "GeoPackage layer names to render."
+     }
+    },
+    "required": [
+     "layers"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "AddIndexLayer",
+   "description": "Compute NDVI, NDBI, or NBR over the current area boundary and save the raster layer.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "index_type": {
+      "type": "string",
+      "enum": [
+       "NDVI",
+       "NDBI",
+       "NBR"
+      ]
+     },
+     "layer_name": {
+      "type": "string"
+     },
+     "year": {
+      "type": "integer"
+     },
+     "month": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+     }
+    },
+    "required": [
+     "index_type",
+     "layer_name",
+     "year"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "ComputeIndexChange",
+   "description": "Compute layer2 minus layer1 for NDVI, NDBI, or NBR and save a classified change layer.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "index_type": {
+      "type": "string",
+      "enum": [
+       "NDVI",
+       "NDBI",
+       "NBR"
+      ]
+     },
+     "layer1_name": {
+      "type": "string"
+     },
+     "layer2_name": {
+      "type": "string"
+     },
+     "diff_layer_name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "index_type",
+     "layer1_name",
+     "layer2_name"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "ShowIndexLayer",
+   "description": "Render a colorized preview of an index layer in the current GeoPackage.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "index_type": {
+      "type": "string",
+      "enum": [
+       "NDVI",
+       "NDBI",
+       "NBR"
+      ]
+     },
+     "layer_name": {
+      "type": "string"
+     },
+     "cmap": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "index_type",
+     "layer_name"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "GetBboxFromGeotiff",
+   "description": "Extract the geographic bounding box of the current GeoTIFF.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "DisplayOnGeotiff",
+   "description": "Render selected current-GeoPackage layers over the current GeoTIFF.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "layers": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "description": "GeoPackage layer names to render."
+     },
+     "show_names": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "layers"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "Terminate",
+   "description": "Finish the task and return the final answer to the user.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "ans": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "required": [
+     "ans"
+    ],
+    "additionalProperties": false
+   }
+  }
+ }
+]

@@ -1,0 +1,156 @@
+{
+  "models": {
+    "swint": {
+      "id": "swint",
+      "variant": "swint",
+      "python": "${GEOTENET_CONDA_ENVS}/${GEOTENET_ENV_DET}/bin/python",
+      "model_path": "${MODELS_DIR}/groundingdino/groundingdino_swint_ogc.pth",
+      "settings": {
+        "device": "cuda",
+        "box_threshold": 0.3,
+        "text_threshold": 0.25,
+        "model_config": "${GEOTENET_ROOT}/third_party/groundingdino/config/GroundingDINO_SwinT_OGC.py"
+      },
+      "environment": {
+        "HF_HUB_CACHE": "${HF_HUB_CACHE}",
+        "HUGGINGFACE_HUB_CACHE": "${HF_HUB_CACHE}",
+        "TMPDIR": "${RUN_DIR}/detector_tmp"
+      },
+      "pythonpath": [
+        "${GEOTENET_ROOT}/third_party/mmdetection_lae",
+        "${GEOTENET_ROOT}/third_party"
+      ]
+    },
+    "lae": {
+      "id": "lae",
+      "variant": "lae",
+      "python": "${GEOTENET_CONDA_ENVS}/${GEOTENET_ENV_LAE}/bin/python",
+      "pythonpath": [
+        "${GEOTENET_ROOT}/third_party/mmdetection_lae",
+        "${GEOTENET_ROOT}/third_party"
+      ],
+      "model_path": "${MODELS_DIR}/lae_dino/lae_dino_swint_lae1m-28ca3a15.pth",
+      "settings": {
+        "device": "cuda",
+        "model_config": "${GEOTENET_ROOT}/third_party/mmdetection_lae/configs/lae_dino/lae_dino_swin-t_pretrain_LAE-1M.py",
+        "box_threshold": 0.25
+      },
+      "environment": {
+        "HF_HUB_CACHE": "${HF_HUB_CACHE}",
+        "HUGGINGFACE_HUB_CACHE": "${HF_HUB_CACHE}",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "YOLO_AUTOINSTALL": "false",
+        "TMPDIR": "${RUN_DIR}/detector_tmp"
+      }
+    },
+    "rexomni": {
+      "id": "rexomni",
+      "variant": "rexomni",
+      "python": "${GEOTENET_CONDA_ENVS}/${GEOTENET_ENV_REX}/bin/python",
+      "model_path": "${MODELS_DIR}/Rex-Omni",
+      "settings": {
+        "device": "cuda",
+        "max_tokens": 4096,
+        "attn_implementation": "sdpa",
+        "repetition_penalty": 1.05
+      },
+      "environment": {
+        "HF_HUB_CACHE": "${HF_HUB_CACHE}",
+        "HUGGINGFACE_HUB_CACHE": "${HF_HUB_CACHE}",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "YOLO_AUTOINSTALL": "false",
+        "CUDA_LAUNCH_BLOCKING": "1",
+        "TMPDIR": "${RUN_DIR}/detector_tmp"
+      },
+      "pythonpath": [
+        "${GEOTENET_ROOT}/third_party/mmdetection_lae",
+        "${GEOTENET_ROOT}/third_party"
+      ]
+    },
+    "sam3_self_exemplar_10_50": {
+      "id": "sam3_self_exemplar_10_50",
+      "variant": "sam3_mask_boxes",
+      "python": "${GEOTENET_CONDA_ENVS}/${GEOTENET_ENV_VLLM}/bin/python",
+      "model_path": "${MODELS_DIR}/sam3/sam3.pt",
+      "settings": {
+        "device": "cuda",
+        "prompt_mode": "text",
+        "box_threshold": 0.5,
+        "bpe_path": "${GEOTENET_ROOT}/third_party/sam3/assets/bpe_simple_vocab_16e6.txt.gz",
+        "mask_threshold": 0.5,
+        "resolution": 1008,
+        "self_exemplar": true,
+        "first_pass_confidence": 0.1
+      },
+      "environment": {
+        "HF_HUB_CACHE": "${HF_HUB_CACHE}",
+        "HUGGINGFACE_HUB_CACHE": "${HF_HUB_CACHE}",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "YOLO_AUTOINSTALL": "false",
+        "TMPDIR": "${RUN_DIR}/detector_tmp"
+      },
+      "pythonpath": [
+        "${GEOTENET_ROOT}/third_party/mmdetection_lae",
+        "${GEOTENET_ROOT}/third_party"
+      ]
+    },
+    "itc_ovad_lae1m": {
+      "id": "itc_ovad_lae1m",
+      "variant": "itc_ovad_lae1m",
+      "python": "${GEOTENET_CONDA_ENVS}/${GEOTENET_ENV_ITC}/bin/python",
+      "model_path": "${MODELS_DIR}/itc_ovad/itc_ovad_lae1m.pth",
+      "pythonpath": [
+        "${GEOTENET_ROOT}/third_party/itc_native",
+        "${GEOTENET_ROOT}/third_party"
+      ],
+      "settings": {
+        "resolution": 800,
+        "box_threshold": 0.4,
+        "max_detections": 500,
+        "batch_size": 1,
+        "precision": "float32",
+        "device": "cuda",
+        "code_path": "${GEOTENET_ROOT}/third_party/itc_native"
+      },
+      "environment": {
+        "TMPDIR": "${RUN_DIR}/detector_tmp"
+      }
+    },
+    "rscovlm": {
+      "id": "rscovlm",
+      "backend": "rscovlm_http",
+      "endpoint": "env:RSCOVLM_ENDPOINT",
+      "served_model": "rscovlm",
+      "timeout": 180
+    }
+  },
+  "selector": {
+    "id": "detector_router",
+    "path": "${QWEN_BASE_MODEL}",
+    "adapter": {
+      "path": "${GEOTENET_ROUTER_ADAPTER}",
+      "model_sha256": "bbb53c23b0b720d80ac5164ed3014d882b3fd69370cf09a769b478e26f46c138",
+      "config_sha256": "2256918cef7c9b34d099e8df61e28eaf2eacd13ca74cbe40385af3101e38c03b",
+      "rank": 16
+    }
+  },
+  "backend_source": "${GEOTENET_ROOT}",
+  "image_dir": "${IMAGE_DIR}",
+  "artifact_root": "${RUN_DIR}/tool_artifacts",
+  "candidate_cache_root": "${CANDIDATE_CACHE_DIR}",
+  "allowed_roots": [
+    "${IMAGE_DIR}",
+    "${RUN_DIR}"
+  ],
+  "detector_timeout": 180,
+  "selector_timeout": 900,
+  "seed": 20260915,
+  "detector_timeouts": {
+    "itc_ovad_lae1m": 600
+  },
+  "resident_model": "${QWEN_BASE_MODEL}",
+  "router_lora": "router"
+}

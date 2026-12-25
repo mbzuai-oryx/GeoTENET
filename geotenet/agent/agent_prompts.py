@@ -1,0 +1,31 @@
+"""The active benchmark's prompts of the planner, the replanner, the executor and the reviewer."""
+import re
+
+from .profiles import read_text
+
+PLANNER_PROMPT = read_text("planner.txt")
+REPLANNER_PROMPT = read_text("replanner.txt")
+EXECUTOR_PROMPT = read_text("executor.txt")
+
+# reviewer.txt: section lines start with "## "; each prompt follows a line "### NAME" (the rest of that line is a
+# comment) and ends before the next line starting with "##".
+_parts = re.split(r"(?m)^### ([A-Z_]+)\b.*\n", re.sub(r"(?m)^## .*\n", "", read_text("reviewer.txt")))
+REVIEWER = {name: text.removesuffix("\n") for name, text in zip(_parts[1::2], _parts[2::2])}
+REVIEWER_SYSTEM = REVIEWER["REVIEWER_SYSTEM"]
+REVIEWER_USER = REVIEWER["REVIEWER_USER"]
+FINAL_AUDIT_SYSTEM = REVIEWER["FINAL_AUDIT_SYSTEM"]
+FINAL_AUDIT_SYSTEM_VISUAL = REVIEWER["FINAL_AUDIT_SYSTEM_VISUAL"]
+FINAL_AUDIT_USER = REVIEWER["FINAL_AUDIT_USER"]
+FINAL_COMPARE_SYSTEM = REVIEWER["FINAL_COMPARE_SYSTEM"]
+FINAL_COMPARE_USER = REVIEWER["FINAL_COMPARE_USER"]
+SKIPPED_CHECK_SYSTEM = REVIEWER["SKIPPED_CHECK_SYSTEM"]
+SKIPPED_CHECK_USER = REVIEWER["SKIPPED_CHECK_USER"]
+REPLANNER_BASE_ADDENDUM = REVIEWER["REPLANNER_BASE_ADDENDUM"]
+REPLANNER_BASE_USER = REVIEWER["REPLANNER_BASE_USER"]
+REWRITE_NOTE_HEAD = REVIEWER["REWRITE_NOTE_HEAD"]
+COMPARE_SYSTEM = REVIEWER["COMPARE_SYSTEM"]
+COMPARE_USER = REVIEWER["COMPARE_USER"]
+COMPARE_REFERENCE_HEADER = REVIEWER["COMPARE_REFERENCE_HEADER"]
+SIGNATURE_PROMPT = REVIEWER["SIGNATURE_PROMPT"]
+REFERENCE_OSM_HEADER = REVIEWER["REFERENCE_OSM_HEADER"]
+REFERENCE_EXAMPLES_HEADER = REVIEWER["REFERENCE_EXAMPLES_HEADER"]

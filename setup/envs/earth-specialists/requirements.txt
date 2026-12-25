@@ -1,0 +1,4 @@
+# geotenet-earth-specialists: SAM 2.1 and ChangeOS live perception services (CPU).
+PyYAML==6.0.2
+changeos==0.2
+opencv-contrib-python==4.10.0.84

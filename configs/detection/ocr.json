@@ -1,0 +1,20 @@
+{
+  "name": "hunyuanocr_1_5",
+  "python": "${GEOTENET_CONDA_ENVS}/${GEOTENET_ENV_OCR}/bin/python",
+  "request_timeout_seconds": 360,
+  "settings": {
+    "device": "cuda:0",
+    "model_path": "${MODELS_DIR}/HunyuanOCR",
+    "dtype": "bfloat16",
+    "attn_implementation": "sdpa",
+    "max_new_tokens": 8192
+  },
+  "source_root": "${GEOTENET_ROOT}",
+  "backend_script": "${GEOTENET_ROOT}/geotenet/tools/ocr/ocr_backend.py",
+  "artifact_root": "${RUN_DIR}/ocr",
+  "image_dir": "${IMAGE_DIR}",
+  "allowed_roots": [
+    "${IMAGE_DIR}",
+    "${RUN_DIR}"
+  ]
+}

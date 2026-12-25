@@ -1,0 +1,37 @@
+# GeoTENET planner LoRA: the recipe of the released planner adapter.
+# train_lora.sh adds --role, --data_files and --output_dir; any option can be overridden on the command line.
+
+model_name_or_path: unsloth/Qwen3.8-27B   # Unsloth resolves Qwen/Qwen3.8-27B to this repository (same weight files)
+
+# LoRA (bf16 base weights, no quantisation; q/k/v/o/gate/up/down projections, bias none)
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.0
+
+# Data
+dataset_train_split: train
+max_seq_length: 16384          # longer conversations are truncated
+
+# Optimisation (batch 1 x 8 gradient accumulation = 8 sequences per optimizer step on one GPU)
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+num_train_epochs: 2
+max_steps: -1
+learning_rate: 1.0e-4
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+weight_decay: 0.0
+optim: adamw_8bit
+bf16: true
+fp16: false
+gradient_checkpointing: true   # Unsloth gradient checkpointing is set in train.py
+seed: 42
+
+# Checkpoints at 1/4, 1/2, 3/4 and the end of training (the released adapter is the last one).
+checkpoint_fractions: "0.25,0.5,0.75,1.0"
+save_strategy: "no"
+
+# Logging
+logging_steps: 1
+report_to: "none"
+run_name: geotenet_planner

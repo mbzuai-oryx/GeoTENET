@@ -1,0 +1,3155 @@
+[
+ {
+  "name": "tool.loop",
+  "alias": "tool_loop",
+  "description": "\nDescription:\nLoop over a list of items and execute a sequence of tool calls for each item.\nSupports per-item binding and simple step-result references.\n\nParameters:\n- calls (list[dict]): [{tool: str, args: dict}, ...]\n- loop_over (list[dict]): items to iterate over (dicts with x1/x2/y1/y2). List windows are accepted and coerced.\n- bind (dict, optional): map arg_name -> item_key to inject into args\n- grid_n (int, optional): if loop_over items are windows, provide n to compute row/col\n- return_all (bool, optional): return per-iteration results\n\nReturns:\n- results (list, optional): per-iteration outputs if return_all true\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "calls": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "loop_over": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "bind": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "default": null,
+     "type": "object"
+    },
+    "grid_n": {
+     "default": null,
+     "type": "integer"
+    },
+    "return_all": {
+     "default": true,
+     "type": "boolean"
+    },
+    "show_progress": {
+     "default": true,
+     "type": "boolean"
+    },
+    "trajectory": {
+     "default": null,
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "calls",
+    "loop_over"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "tool.reduce",
+  "alias": "tool_reduce",
+  "description": "\nDescription:\nReduce a list of dicts by a numeric field.\n\nParameters:\n- values (list[dict]): items to reduce\n- field (str): dotted path, e.g. \"a.b.c\"\n- mode (str): \"max\", \"min\", or \"mean\"\n\nReturns:\n- best_value (float|None): for max/min\n- best_index (int|None): for max/min\n- best_item (dict|None): for max/min\n- mean_value (float|None): for mean\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "values": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "field": {
+     "type": "string"
+    },
+    "mode": {
+     "default": "max",
+     "type": "string"
+    }
+   },
+   "required": [
+    "values",
+    "field"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.count_pixels",
+  "alias": "ras_count_pixels",
+  "description": "\nDescription:\nCount pixels for specified classes in a mask image.\n\nParameters:\n- mask_path (str): Path to the mask image file\n- classes (list[int]): List of class values to count\n\nReturns:\n- counts (dict): Pixel counts per class\n- total (int): Total pixel count for all specified classes\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "mask_path": {
+     "type": "string"
+    },
+    "classes": {
+     "items": {
+      "type": "integer"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "mask_path",
+    "classes"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.sample_point",
+  "alias": "ras_sample_point",
+  "description": "\nDescription:\nSample pixel value at a specific (row, col) location in a raster image.\n\nParameters:\n- image_path (str): Path to raster image file\n- row (int): Pixel row (y coordinate)\n- col (int): Pixel column (x coordinate)\n\nReturns:\n- row (int): Input row coordinate\n- col (int): Input column coordinate\n- pixel_values (dict): Pixel value for each band (1-indexed)\n- is_inside (bool): Whether the coordinates are within image bounds\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "image_path": {
+     "type": "string"
+    },
+    "row": {
+     "type": "integer"
+    },
+    "col": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "image_path",
+    "row",
+    "col"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.sample_points",
+  "alias": "ras_sample_points",
+  "description": "\nDescription:\nSample pixel values at multiple locations in a raster image.\n\nParameters:\n- image_path (str): Path to raster image file\n- points (list[dict]): List of {row, col} objects\n\nReturns:\n- total_points (int): Number of input points\n- results (list): List of {row, col, pixel_values, is_inside} for each point\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "image_path": {
+     "type": "string"
+    },
+    "points": {
+     "items": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "image_path",
+    "points"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.stats",
+  "alias": "ras_stats",
+  "description": "\nDescription:\nCompute summary statistics for one raster band while ignoring nodata values.\n\nParameters:\n- image_path (str): Path to raster image\n- band (int, optional): 1-indexed band number. Default is 1\n- ignore_nodata (bool, optional): Ignore nodata and NaN values. Default is true\n\nReturns:\n- min (float|None): Minimum valid value\n- max (float|None): Maximum valid value\n- mean (float|None): Mean valid value\n- std (float|None): Standard deviation of valid values\n- valid_pixels (int): Number of valid pixels used\n- band (int): Band index used\n- nodata (float|None): Raster nodata value\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "image_path": {
+     "type": "string"
+    },
+    "band": {
+     "default": 1,
+     "type": "integer"
+    },
+    "ignore_nodata": {
+     "default": true,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.threshold",
+  "alias": "ras_threshold",
+  "description": "\nDescription:\nCreate a binary mask by thresholding one raster band.\n\nParameters:\n- image_path (str): Path to raster image\n- threshold (float): Threshold value\n- op (str, optional): One of >=, >, <=, <, ==. Default is >=\n- band (int, optional): 1-indexed band number. Default is 1\n- true_value (int, optional): Pixel value for selected pixels. Default is 255\n- false_value (int, optional): Pixel value for non-selected pixels. Default is 0\n\nReturns:\n- mask_path (str): Path to threshold mask in TEMP_DIR\n- selected_pixels (int): Number of pixels passing the threshold\n- threshold (float): Input threshold\n- op (str): Comparison operator used\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "image_path": {
+     "type": "string"
+    },
+    "threshold": {
+     "type": "number"
+    },
+    "op": {
+     "default": ">=",
+     "type": "string"
+    },
+    "band": {
+     "default": 1,
+     "type": "integer"
+    },
+    "true_value": {
+     "default": 255,
+     "type": "integer"
+    },
+    "false_value": {
+     "default": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "image_path",
+    "threshold"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.diff",
+  "alias": "ras_diff",
+  "description": "\nDescription:\nSubtract raster B from raster A band by band and save the difference raster.\nUseful for deriving relative height such as DSM - DEM.\n\nParameters:\n- image_a_path (str): Path to raster A\n- image_b_path (str): Path to raster B\n- band_a (int, optional): Band index for raster A. Default is 1\n- band_b (int, optional): Band index for raster B. Default is 1\n\nReturns:\n- output_path (str): Path to the difference raster in TEMP_DIR\n- min (float|None): Minimum valid difference\n- max (float|None): Maximum valid difference\n- mean (float|None): Mean valid difference\n- valid_pixels (int): Number of valid pixels used\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "image_a_path": {
+     "type": "string"
+    },
+    "image_b_path": {
+     "type": "string"
+    },
+    "band_a": {
+     "default": 1,
+     "type": "integer"
+    },
+    "band_b": {
+     "default": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "image_a_path",
+    "image_b_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "mask.compose_multiclass",
+  "alias": "mask_compose_multiclass",
+  "description": "\nDescription:\nCompose multiple binary masks into a single multiclass raster mask.\nEach input mask contributes one class value, and any positive pixel in a mask\nis assigned to that class in the output raster.\n\nParameters:\n- mask_paths (list[str]): Paths to binary mask rasters\n- class_values (list[int]): Class ids aligned with mask_paths\n\nOutput file is written to a managed location; its path is returned as mask_path.\n\nReturns:\n- mask_path (str): Path to the composed multiclass raster\n- class_values (list[int]): Class ids written into the output\n- classes (dict): Class label mapping for the output mask\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "mask_paths": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "class_values": {
+     "items": {
+      "type": "integer"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "mask_paths",
+    "class_values"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.vectorize",
+  "alias": "ras_vectorize",
+  "description": "\nDescription:\nVectorize a raster mask to extract polygons for specified classes.\nConverts pixel-based mask to vector polygons with area statistics and saves GeoJSON.\nThis tool facilitates the later vector-based processing.\n\nParameters:\n- mask_path (str): Path to the mask image file\n- classes (list[int]): List of class values to vectorize\n- pixel_size_m (float, optional): Pixel size (meters) to compute area_m2\n\nReturns:\n- vector_path (str): Path to the saved vector GeoJSON\n- polygons (list): List of polygon properties (id/class/pixel_count/area_m2)\n- count (int): Number of polygons extracted\n- total_pixels (int): Total pixel count for the classes\n- total_area_m2 (float|None): Total area in m2 if pixel_size_m provided\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "mask_path": {
+     "type": "string"
+    },
+    "classes": {
+     "items": {
+      "type": "integer"
+     },
+     "type": "array"
+    },
+    "pixel_size_m": {
+     "default": null,
+     "type": "number"
+    }
+   },
+   "required": [
+    "mask_path",
+    "classes"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.clip",
+  "alias": "ras_clip",
+  "description": "\nDescription:\nClip a raster by a pixel window [x1:x2, y1:y2], where x is row (top→bottom) and y is column (left→right).\nPreserves georeferencing if the input has it (GeoTIFF/COG/etc.).\n\nParameters:\n- image_path (str): Path to raster (GeoTIFF/COG/PNG/JPG…)\n- x1 (int), x2 (int): row range (Python slicing semantics, x2 exclusive)\n- y1 (int), y2 (int): col range (y2 exclusive)\n\nReturns:\n- output_path (str): Path to clipped raster in TEMP_DIR\n- window (dict): {x1, x2, y1, y2} actually used\n- out_shape (list[int,int]): [height, width]\n- bands (int), dtype (str)\n- crs (str|null), transform (list[float]|null)\n- clamped (bool): whether input window was clamped to image bounds\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "image_path": {
+     "type": "string"
+    },
+    "x1": {
+     "type": "integer"
+    },
+    "x2": {
+     "type": "integer"
+    },
+    "y1": {
+     "type": "integer"
+    },
+    "y2": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "image_path",
+    "x1",
+    "x2",
+    "y1",
+    "y2"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.concat",
+  "alias": "ras_concat",
+  "description": "\nDescription:\nConcatenate multiple rasters along the band/channel dimension into a single GeoTIFF.\nAll inputs must have identical height/width and, if present, the same CRS and transform.\n\nParameters:\n- image_path_list (list[str]): list of raster paths (GeoTIFF/COG/…)\n- dim (str): only \"bands\" or \"channels\" is supported for now\n\nReturns:\n- output_path (str): Path to the concatenated GeoTIFF in TEMP_DIR\n- height (int), width (int)\n- bands (int): total bands in the output\n- dtype (str)\n- crs (str|null), transform (list[float]|null)\n- band_map (list[dict]): [{path, in_bands, out_start_band, out_end_band}]\n- note (str)\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "image_path_list": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "dim": {
+     "default": "bands",
+     "type": "string"
+    }
+   },
+   "required": [
+    "image_path_list"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.connected_components",
+  "alias": "vec_connected_components",
+  "description": "\nDescription:\nSummarize the connected components based on vector GeoJSON or a raster mask.\n\nParameters:\n- vector_path (str): Path to the vector GeoJSON\n\nReturns:\n- count (int): Number of polygons/components\n- vector_path or mask_path (str): Echo of the input path\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "vector_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.intersect",
+  "alias": "vec_intersect",
+  "description": "\nDescription:\nFind intersection between two vector datasets (GeoJSON) using vector overlay. Features of one layer\nthat overlap each other (e.g. per-feature buffers) are merged first, so nothing is counted or\nmeasured twice.\n\nParameters:\n- vector_a_path (str): Path to first vector GeoJSON\n- vector_b_path (str): Path to second vector GeoJSON\n- pixel_size_m (float, optional): Pixel size to compute area_m2 if geometry area is in pixel units\n\nReturns:\n- intersection_count (int): Number of intersection pieces (one per pair of intersecting features)\n- intersecting_a_count (int): Number of features of the first dataset that intersect the second\n  (e.g. buildings hit by a flood layer passed second)\n- intersecting_b_count (int): Number of features of the second dataset that intersect the first\n- intersection_area_m2 (float): Total intersection area in square meters\n- intersection_path (str): Path to intersection GeoJSON\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_a_path": {
+     "type": "string"
+    },
+    "vector_b_path": {
+     "type": "string"
+    },
+    "pixel_size_m": {
+     "default": null,
+     "type": "number"
+    }
+   },
+   "required": [
+    "vector_a_path",
+    "vector_b_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.max_polygon",
+  "alias": "vec_max_polygon",
+  "description": "\nDescription:\nFind the largest polygon(s) from existing vector data based on area.\n\nParameters:\n- vector_path (str): Path to the vector GeoJSON\n- pixel_size_m (float, optional): Pixel size to compute area_m2 if geometry units are pixel\n- topk (int, optional): Number of top polygons to return. Default is 1.\n\nReturns:\n- max_area_m2 (float): Area of the largest polygon in square meters\n- max_pixel_count (int): Pixel count of the largest polygon (if available)\n- topk_polygons (list): Top-k polygons by area\n- total_polygons (int): Total polygons found\n- vector_path (str): Echo of input\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    },
+    "pixel_size_m": {
+     "default": null,
+     "type": "number"
+    },
+    "topk": {
+     "default": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "vector_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.centroid",
+  "alias": "vec_centroid",
+  "description": "\nDescription:\nCalculate the centroid of a polygon or point feature in a vector file.\nUseful for finding the center point of the largest damaged area (explosion center).\n\nParameters:\n- vector_path (str): Path to input vector GeoJSON\n- feature_idx (int): Index of feature to get centroid for (default: 0, the first feature; use -1 for the largest)\n- raster_path (str, optional): reference GeoTIFF; for a georeferenced vector, also return the centroid's\n  pixel_row / pixel_col in this raster's grid\n\nReturns:\n- feature_idx (int): The feature index used\n- geometry_type (str): Type of the original geometry\n- If vector has CRS: latitude (float), longitude (float) in WGS84\n- If vector has no CRS: pixel_row (float), pixel_col (float) in pixel coordinates\n- If vector has CRS and raster_path is given: also pixel_row, pixel_col in the raster's grid\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    },
+    "feature_idx": {
+     "default": 0,
+     "type": "integer"
+    },
+    "raster_path": {
+     "default": null,
+     "type": "string"
+    }
+   },
+   "required": [
+    "vector_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.pixel_to_world",
+  "alias": "vec_pixel_to_world",
+  "description": "\nDescription:\nConvert pixel coordinates to world coordinates (WGS84) using a reference GeoTIFF.\n\nParameters:\n- raster_path (str): Path to the reference GeoTIFF (e.g., post-disaster image)\n- pixel_row (int): Pixel row coordinate (y)\n- pixel_col (int): Pixel column coordinate (x)\n\nReturns:\n- latitude (float): Y coordinate in WGS84\n- longitude (float): X coordinate in WGS84\n- pixel_row (int): Input pixel row\n- pixel_col (int): Input pixel col\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "raster_path": {
+     "type": "string"
+    },
+    "pixel_row": {
+     "type": "integer"
+    },
+    "pixel_col": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "raster_path",
+    "pixel_row",
+    "pixel_col"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.buffer",
+  "alias": "vec_buffer",
+  "description": "\nDescription:\nCreate a buffer around all geometries in a vector file.\nThe distance is interpreted in the CRS units (meters if CRS is metric).\n\nParameters:\n- vector_path (str): Path to input vector GeoJSON\n- meter (float): Buffer distance\n\nReturns:\n- buffer_path (str): Path to buffered GeoJSON\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    },
+    "meter": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "vector_path",
+    "meter"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.kbuffer",
+  "alias": "vec_kbuffer",
+  "description": "\nDescription:\nCreate multiple buffers for given distances around geometries in a vector file.\nThe distances are interpreted in CRS units (meters if CRS is metric).\n\nParameters:\n- vector_path (str): Path to input vector GeoJSON\n- meters (list[float]): Distances for buffering\n\nReturns:\n- buffers (list): List of {distance, buffer_path}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    },
+    "meters": {
+     "items": {
+      "type": "number"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "vector_path",
+    "meters"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.road_centerline_extraction",
+  "alias": "vec_road_centerline_extraction",
+  "description": "\nDescription:\nExtract road centerlines directly from a road mask by skeletonizing and outputting\ncenterlines as GeoJSON LineStrings. The caller must supply the class-id lists\ncorresponding to intact vs damaged road pixels (look them up in the upstream\nsegmentation tool's returned `classes` dict).\n\nParameters:\n- mask_path (str): Path to road mask\n- intact_classes (list[int], optional): Class ids treated as intact road\n- damaged_classes (list[int], optional): Class ids treated as damaged road\n\nReturns:\n- centerline_path (str): Path to centerline GeoJSON\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "mask_path": {
+     "type": "string"
+    },
+    "intact_classes": {
+     "default": null,
+     "items": {
+      "type": "integer"
+     },
+     "type": "array"
+    },
+    "damaged_classes": {
+     "default": null,
+     "items": {
+      "type": "integer"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "mask_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.build_graph",
+  "alias": "vec_build_graph",
+  "description": "\nDescription:\nBuild a road graph from centerline GeoJSON. Nodes are endpoints of each line, edges carry pixel coordinates and length.\n\nParameters:\n- centerline_path (str): Path to centerline GeoJSON (LineString geometries, pixel space)\n\nReturns:\n- graph_path (str): Path to saved graph pickle (networkx graphml)\n- node_count (int)\n- edge_count (int)\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "centerline_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "centerline_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.graph_shortest_path",
+  "alias": "vec_graph_shortest_path",
+  "description": "\nDescription:\nFind shortest path on an intact-road graph.\n\nParameters:\n- graph_path (str): Path to graph graphml produced by vec.build_graph\n- start (list[int]): [row, col] start point (pixel coordinates)\n- end (list[int]): [row, col] end point (pixel coordinates)\n- pixel_size_m (float, optional): Pixel size in meters for distance conversion\n\nReturns:\n- distance_px (float|null): Shortest path length in pixels (null if no path)\n- distance_m (float|null): Shortest path length in meters (null if no path)\n- path_pixels (list): List of [row, col] along path\n- path_geojson (str|null): Path to saved path GeoJSON (null if no path)\n- snapped_start/end (list|None): Snapped coordinates on centerline\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "graph_path": {
+     "type": "string"
+    },
+    "start": {
+     "items": {
+      "type": "integer"
+     },
+     "type": "array"
+    },
+    "end": {
+     "items": {
+      "type": "integer"
+     },
+     "type": "array"
+    },
+    "pixel_size_m": {
+     "default": 1.0,
+     "type": "number"
+    },
+    "snap_buffer_px": {
+     "default": 10,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "graph_path",
+    "start",
+    "end"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.length",
+  "alias": "vec_length",
+  "description": "\nDescription:\nCompute total length (m) for LineString features.\n\nParameters:\n- vector_path (str)\n- pixel_size_m (float): meters per pixel for pixel-space vectors\n\nReturns:\n- total_length_m (float)\n- table_path (str): CSV with {id, length_m}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    },
+    "pixel_size_m": {
+     "default": null,
+     "type": "number"
+    }
+   },
+   "required": [
+    "vector_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.perimeter",
+  "alias": "vec_perimeter",
+  "description": "\nDescription:\nCompute perimeters (m) for polygon features.\n\nParameters:\n- vector_path (str)\n- pixel_size_m (float): meters per pixel for pixel-space vectors\n\nReturns:\n- total_perimeter_m (float)\n- table_path (str)\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    },
+    "pixel_size_m": {
+     "default": null,
+     "type": "number"
+    }
+   },
+   "required": [
+    "vector_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.raster_stats",
+  "alias": "vec_raster_stats",
+  "description": "\nDescription:\nSample raster values under vector geometries and compute summary statistics.\nSupports point, line, and polygon geometries. For points, the raster value at the\npoint pixel is used. For non-point geometries, the raster is sampled over covered pixels.\n\nParameters:\n- vector_path (str): Path to vector GeoJSON/Shapefile\n- raster_path (str): Path to raster image\n- stats (list[str], optional): Any of mean, min, max, std. Default is [mean, min, max]\n- band (int, optional): Raster band to use. Default is 1\n- return_features (bool, optional): Whether to include per-feature statistics. Default is true\n- min_pixels (int, optional): Minimum covered pixels required to keep a feature. Default is 1\n- all_touched (bool, optional): Whether to rasterize vectors with all_touched=True. Default is false\n\nReturns:\n- feature_count (int): Number of features retained after min_pixels filtering\n- feature_stats (list[dict], optional): Per-feature statistics\n- output_vector_path (str): GeoJSON with attached statistics for retained features\n- mean/min/max/std (float|None): Aggregate stats over the union of retained features\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    },
+    "raster_path": {
+     "type": "string"
+    },
+    "stats": {
+     "default": null,
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "band": {
+     "default": 1,
+     "type": "integer"
+    },
+    "return_features": {
+     "default": true,
+     "type": "boolean"
+    },
+    "min_pixels": {
+     "default": 1,
+     "type": "integer"
+    },
+    "all_touched": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "vector_path",
+    "raster_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.filter_by_area",
+  "alias": "vec_filter_by_area",
+  "description": "\nDescription:\nRemove polygons smaller than threshold; useful for cleaning noise.\n\nParameters:\n- vector_path (str)\n- min_area_m2 (float)\n- pixel_size_m (float): meters per pixel for pixel-space vectors\n\nReturns:\n- vector_path (str)\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    },
+    "min_area_m2": {
+     "type": "number"
+    },
+    "pixel_size_m": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "vector_path",
+    "min_area_m2",
+    "pixel_size_m"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.filter_by_attribute",
+  "alias": "vec_filter_by_attribute",
+  "description": "\nDescription:\nFilter vector features by attribute values. This is useful when a vector file\ncontains mixed feature types and the task only wants a semantic subset, such as\nhospitals or commercial POIs based on the `types` attribute.\n\nParameters:\n- vector_path (str)\n- attribute_name (str): attribute/column to inspect, such as `types`\n- allowed_values (list[str]): accepted token values, such as `[\"hospital\"]`\n\nReturns:\n- vector_path (str)\n- total_input (int)\n- total_filtered (int)\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    },
+    "attribute_name": {
+     "type": "string"
+    },
+    "allowed_values": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "vector_path",
+    "attribute_name",
+    "allowed_values"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.filter_by_distance",
+  "alias": "vec_filter_by_distance",
+  "description": "\n    Filter vector features by distance from a center point (WGS84).\n\n    Parameters:\n    - vector_path (str): Path to vector GeoJSON/Shapefile\n    - center_lat (float): Center point latitude (WGS84)\n    - center_lon (float): Center point longitude (WGS84)\n    - max_distance_m (float): Maximum distance in meters\n\n    Returns:\n    - vector_path (str): Path to filtered vector\n    - total_input (int): Number of input features\n    - total_filtered (int): Number of features within distance\n    - nearest_distance_m (float): Distance to nearest feature\n    - farthest_distance_m (float): Distance to farthest feature\n    ",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    },
+    "center_lat": {
+     "type": "number"
+    },
+    "center_lon": {
+     "type": "number"
+    },
+    "max_distance_m": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "vector_path",
+    "center_lat",
+    "center_lon",
+    "max_distance_m"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.nearest",
+  "alias": "vec_nearest",
+  "description": "\n    For each feature in vector A, find the nearest feature(s) in vector B\n    using Euclidean (straight-line) distance in pixel space.\n\n    Parameters:\n    - vector_a_path (str): Path to vector A GeoJSON\n    - vector_b_path (str): Path to vector B GeoJSON\n    - pixel_size_m (float, optional): meters per pixel\n    - topk (int, optional): number of nearest neighbors per A (default 1)\n\n    Returns:\n    - table_path (str): CSV with nearest pairs and distances\n    - links_geojson (str|None): GeoJSON of A–B nearest connectors\n    - pair_count (int)\n    - pixel_size_m (float|None)\n    - distance_px / distance_m (float): distance of the closest pair overall (minimum over all A)\n    - nearest_a_id / nearest_b_id (int): ids of that closest pair\n    ",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_a_path": {
+     "type": "string"
+    },
+    "vector_b_path": {
+     "type": "string"
+    },
+    "pixel_size_m": {
+     "default": null,
+     "type": "number"
+    },
+    "topk": {
+     "default": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "vector_a_path",
+    "vector_b_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.clip",
+  "alias": "vec_clip",
+  "description": "\n    Clip input vectors by ROI vectors.\n\n    Parameters:\n    - vector_path (str): Path to input vector GeoJSON (any geometry type)\n    - roi_vector_path (str): Path to ROI vector GeoJSON (Polygon/MultiPolygon recommended)\n\n    Returns:\n    - clip_path (str): Path to clipped GeoJSON\n    - input_count (int): number of input features\n    - output_count (int): number of output features\n    ",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    },
+    "roi_vector_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "vector_path",
+    "roi_vector_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.hillshade",
+  "alias": "ras_hillshade",
+  "description": "\nDescription:\nCompute a hillshade image from a Digital Elevation Model (DEM) raster,\nrevealing terrain relief. Uses the standard Horn (1981) formulation with\nconfigurable sun azimuth and altitude angles. Useful for landslide and\ndebris-flow susceptibility mapping.\n\nParameters:\n- dem_path (str): Path to DEM GeoTIFF (single-band elevation raster)\n- azimuth (float, optional): Sun azimuth in degrees, clockwise from north. Default 315.\n- altitude (float, optional): Sun altitude in degrees above horizon. Default 45.\n- z_factor (float, optional): Vertical exaggeration factor. Default 1.0.\n- out_path (str, optional): Output GeoTIFF path. Leave empty/omit this parameter to let the tool choose a managed location automatically. Only pass a value when the user explicitly provides an absolute path.\n\nReturns:\n- hillshade_path (str): Path to the generated hillshade image\n- shape (list[int]): [height, width] of the output\n- stats (dict): min, max, mean of hillshade values (0-255)\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "dem_path": {
+     "type": "string"
+    },
+    "azimuth": {
+     "default": 315.0,
+     "type": "number"
+    },
+    "altitude": {
+     "default": 45.0,
+     "type": "number"
+    },
+    "z_factor": {
+     "default": 1.0,
+     "type": "number"
+    },
+    "out_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "dem_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.slope",
+  "alias": "ras_slope",
+  "description": "\nDescription:\nCompute a slope map in degrees from a DEM raster. Slope is derived via\nthe Horn (1981) gradient formulation and converted from radians to degrees.\nCommonly used as input for landslide susceptibility and terrain stability.\n\nParameters:\n- dem_path (str): Path to DEM GeoTIFF\n- units (str, optional): \"degrees\" (default) or \"percent\"\n- out_path (str, optional): Output GeoTIFF path. Leave empty/omit this parameter to let the tool choose a managed location automatically. Only pass a value when the user explicitly provides an absolute path.\n\nReturns:\n- slope_path (str): Path to the generated slope raster\n- units (str): Units of the output values\n- stats (dict): min, max, mean slope\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "dem_path": {
+     "type": "string"
+    },
+    "units": {
+     "default": "degrees",
+     "type": "string"
+    },
+    "out_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "dem_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.reproject",
+  "alias": "ras_reproject",
+  "description": "\nDescription:\nReproject a raster from its current CRS to a target CRS. Useful for aligning\nmulti-source data (e.g., optical + SAR, DEM + damage mask) so downstream\noperations can be performed in a common coordinate system.\n\nParameters:\n- raster_path (str): Path to the input raster\n- dst_crs (str): Target CRS as an EPSG code (e.g., \"EPSG:32636\")\n- resampling (str, optional): \"nearest\" | \"bilinear\" | \"cubic\". Default \"bilinear\".\n- out_path (str, optional): Output GeoTIFF path. Leave empty/omit this parameter to let the tool choose a managed location automatically. Only pass a value when the user explicitly provides an absolute path.\n\nReturns:\n- output_path (str): Path to the reprojected raster\n- src_crs (str): Original CRS\n- dst_crs (str): New CRS\n- shape (list[int]): [height, width]\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "raster_path": {
+     "type": "string"
+    },
+    "dst_crs": {
+     "type": "string"
+    },
+    "resampling": {
+     "default": "bilinear",
+     "type": "string"
+    },
+    "out_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "raster_path",
+    "dst_crs"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.resample",
+  "alias": "ras_resample",
+  "description": "\nDescription:\nResample a raster to a new pixel size. Useful for harmonizing resolution\nbetween multi-source data (e.g., resampling a coarser grid to a finer target resolution).\n\nParameters:\n- raster_path (str): Path to input raster\n- target_pixel_size_m (float): Desired pixel size in meters\n- resampling (str, optional): \"nearest\" | \"bilinear\" | \"cubic\". Default \"bilinear\".\n- out_path (str, optional): Output GeoTIFF path. Leave empty/omit this parameter to let the tool choose a managed location automatically. Only pass a value when the user explicitly provides an absolute path.\n\nReturns:\n- output_path (str): Path to the resampled raster\n- src_pixel_size_m (float): Original pixel size\n- dst_pixel_size_m (float): New pixel size\n- shape (list[int]): [height, width]\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "raster_path": {
+     "type": "string"
+    },
+    "target_pixel_size_m": {
+     "type": "number"
+    },
+    "resampling": {
+     "default": "bilinear",
+     "type": "string"
+    },
+    "out_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "raster_path",
+    "target_pixel_size_m"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.focal_stats",
+  "alias": "ras_focal_stats",
+  "description": "\nDescription:\nCompute focal (moving-window) statistics over a raster. For each pixel,\naggregate the values inside a square window of side `window_size` centred\non the pixel (odd window sizes recommended). Typical uses: smooth a damage\ndensity map, detect local hotspots, extract local roughness from a DEM,\nor pre-process a change map before thresholding. This is the local\ncounterpart of global zonal statistics and is orthogonal to\n`vec.raster_stats` (which aggregates by vector zones).\n\nParameters:\n- raster_path (str): Path to the input raster (band 1 is used).\n- statistic (str, optional): One of \"mean\", \"sum\", \"min\", \"max\", \"std\".\n  Default \"mean\".\n- window_size (int, optional): Odd integer window side in pixels.\n  Default 5 (i.e. a 5x5 window).\n- nodata (float, optional): Value to treat as nodata. Defaults to the\n  raster's own nodata if present; otherwise pixels are all valid.\n\nReturns (JSON string with fields):\n- tool: \"ras.focal_stats\"\n- output_path (str): Path to the resulting focal-stat raster.\n- statistic (str): Which statistic was applied.\n- window_size (int): Window side used.\n- shape (list[int]): Output raster shape (rows, cols).\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "raster_path": {
+     "type": "string"
+    },
+    "statistic": {
+     "default": "mean",
+     "type": "string"
+    },
+    "window_size": {
+     "default": 5,
+     "type": "integer"
+    },
+    "nodata": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "out_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "raster_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.convex_hull",
+  "alias": "vec_convex_hull",
+  "description": "\nDescription:\nCompute the convex hull of a set of polygons or points in a GeoJSON file.\nUseful for estimating the spatial envelope of a damage cluster or hazard\nspread footprint.\n\nParameters:\n- vector_path (str): Path to input GeoJSON\n- out_path (str, optional): Output GeoJSON path. Leave empty/omit this parameter to let the tool choose a managed location automatically. Only pass a value when the user explicitly provides an absolute path.\n\nReturns:\n- output_path (str): Path to convex hull GeoJSON\n- area_m2 (float): Area of the hull (if CRS is projected)\n- vertex_count (int): Number of vertices in the hull\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    },
+    "out_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "vector_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.voronoi",
+  "alias": "vec_voronoi",
+  "description": "\nDescription:\nCompute a Voronoi diagram (service-area partition) from a set of input points.\nEach resulting polygon contains all locations closer to its seed point than to\nany other. Useful for assigning hospital/firestation service areas.\n\nParameters:\n- points_path (str): Path to input points GeoJSON\n- boundary_path (str, optional): Optional boundary polygon to clip the diagram\n- out_path (str, optional): Output GeoJSON path. Leave empty/omit this parameter to let the tool choose a managed location automatically. Only pass a value when the user explicitly provides an absolute path.\n\nReturns:\n- output_path (str): Path to Voronoi polygons GeoJSON\n- cell_count (int): Number of Voronoi cells generated\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "points_path": {
+     "type": "string"
+    },
+    "boundary_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "out_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "points_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.dissolve",
+  "alias": "vec_dissolve",
+  "description": "\nDescription:\nDissolve (merge) overlapping or adjacent polygons into larger ones, optionally\ngrouping by an attribute field. Useful for consolidating fragmented damage\npatches into contiguous impact zones.\n\nParameters:\n- vector_path (str): Path to input polygon GeoJSON\n- by (str, optional): Attribute field to group by before dissolving\n- out_path (str, optional): Output GeoJSON path. Leave empty/omit this parameter to let the tool choose a managed location automatically. Only pass a value when the user explicitly provides an absolute path.\n\nReturns:\n- output_path (str): Path to dissolved GeoJSON\n- input_count (int): Number of input features\n- output_count (int): Number of features after dissolve\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    },
+    "by": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "out_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "vector_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.simplify",
+  "alias": "vec_simplify",
+  "description": "\nDescription:\nSimplify polygon or line geometries using the Douglas-Peucker algorithm.\nReduces the number of vertices while preserving overall shape, producing\nlighter outputs suitable for visualization or downstream computation.\n\nParameters:\n- vector_path (str): Path to input GeoJSON\n- tolerance (float): Simplification tolerance in CRS units (meters for projected)\n- preserve_topology (bool, optional): Default True\n- out_path (str, optional): Output GeoJSON path. Leave empty/omit this parameter to let the tool choose a managed location automatically. Only pass a value when the user explicitly provides an absolute path.\n\nReturns:\n- output_path (str): Path to simplified GeoJSON\n- input_vertex_count (int): Total vertices in input\n- output_vertex_count (int): Total vertices in output\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "vector_path": {
+     "type": "string"
+    },
+    "tolerance": {
+     "type": "number"
+    },
+    "preserve_topology": {
+     "default": true,
+     "type": "boolean"
+    },
+    "out_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "vector_path",
+    "tolerance"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.point_in_polygon",
+  "alias": "vec_point_in_polygon",
+  "description": "\nDescription:\nFor each input point, test whether it lies inside any polygon of a polygon\nlayer. Returns the matching polygon id(s) if any. Useful for filtering POIs\nto those located within damaged zones.\n\nParameters:\n- points_path (str): Path to point GeoJSON\n- polygons_path (str): Path to polygon GeoJSON\n- polygon_id_field (str, optional): Attribute field used as polygon identifier\n\nReturns:\n- matches (list[dict]): List of {point_index, polygon_ids} for inside points\n- inside_count (int): Number of points located inside at least one polygon\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "points_path": {
+     "type": "string"
+    },
+    "polygons_path": {
+     "type": "string"
+    },
+    "polygon_id_field": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "points_path",
+    "polygons_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vec.repair_min_edges",
+  "alias": "vec_repair_min_edges",
+  "description": "\nDescription:\nGiven a road graph with some edges marked as damaged/blocked, find the minimum\nset of edges that must be repaired so that a shortest path between source and\ntarget nodes becomes possible. The solution minimises the number of repairs\nfirst and breaks ties by total path length.\n\nThe graph may be provided as a NetworkX .graphml file (output of vec.build_graph)\nor as a JSON file with {\"nodes\": [...], \"edges\": [...]}. If source/target are not\ngiven or do not exist in the graph, the function automatically selects two nodes\nfrom the largest connected component: a node near the centroid of the component\nas source and its farthest reachable node as target.\n\nParameters:\n- graph_path (str): Path to a graph file (.graphml or .json/.geojson)\n- source (str | int, optional): Source node id (e.g., a rescue base). If omitted\n  or not found, an auto-selection is performed.\n- target (str | int, optional): Target node id (e.g., a hospital). Same rule.\n- blocked_attr (str, optional): Edge attribute marking a damaged/blocked edge.\n  Defaults to \"damaged\" (native attribute from vec.build_graph); \"blocked\" is\n  also accepted.\n\nReturns:\n- repair_edges (list): Edge endpoints that must be repaired, e.g. [[u, v], ...]\n- repair_count (int): Minimum number of repairs needed on the optimal path\n- path_length_m (float): Total length of the post-repair path (metres)\n- source (int): Source node id actually used\n- target (int): Target node id actually used\n- auto_selected (bool): Whether source/target were auto-selected\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "graph_path": {
+     "type": "string"
+    },
+    "source": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "target": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "blocked_attr": {
+     "default": "damaged",
+     "type": "string"
+    }
+   },
+   "required": [
+    "graph_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.area",
+  "alias": "ras_area",
+  "description": "\nDescription:\nCalculate the area of regions in a mask.\nOnly supports pixel-based masks.\n\nParameters:\n- mask_path (str): Path to the mask image file\n- pixel_size_m (float): Size of each pixel in meters\n- classes (list[int], optional): List of class values to include. If not provided, counts all non-zero pixels.\n\nReturns:\n- area_m2 (float): Total area in square meters\n- pixel_count (int): Number of pixels counted\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "mask_path": {
+     "type": "string"
+    },
+    "pixel_size_m": {
+     "type": "number"
+    },
+    "classes": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "mask_path",
+    "pixel_size_m"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "ras.grid_windows",
+  "alias": "ras_grid_windows",
+  "description": "\nDescription:\nSplit a raster image into a uniform n×n grid and return pixel windows.\nIndexing uses image[x1:x2, y1:y2] where x is row (top→bottom), y is column (left→right).\nIf H or W is not divisible by n, the last row/col expands to the image boundary.\n\nParameters:\n- image_path (str): Path to raster (GeoTIFF/COG/PNG/JPG…)\n- n (int): number of splits per axis (n >= 1)\n\nReturns:\n- windows (list[list[int]]): [[x1,x2,y1,y2], ...] in row-major order\n- image_shape (list[int]): [height, width]\n- base_tile_px (list[int]): [floor(H/n), floor(W/n)]\n- count (int): n*n\n- note (str)\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "image_path": {
+     "type": "string"
+    },
+    "n": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "image_path",
+    "n"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "calc.volume",
+  "alias": "calc_volume",
+  "description": "\nDescription:\nCalculate volume from area and depth.\nVolume = Area × Depth\n\nParameters:\n- area_m2 (float): Area in square meters\n- depth_m (float): Depth/height in meters\n\nReturns:\n- volume_m3 (float): Volume in cubic meters\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "area_m2": {
+     "type": "number"
+    },
+    "depth_m": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "area_m2",
+    "depth_m"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "calc.add",
+  "alias": "calc_add",
+  "description": "\nDescription:\nAdd two numbers.\n\nParameters:\n- a (float): first value\n- b (float): second value\n\nReturns:\n- sum (float): a + b\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "a": {
+     "type": "number"
+    },
+    "b": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "a",
+    "b"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "calc.mul",
+  "alias": "calc_mul",
+  "description": "\nDescription:\nMultiply two numbers.\n\nParameters:\n- a (float): first value\n- b (float): second value\n\nReturns:\n- product (float): a * b\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "a": {
+     "type": "number"
+    },
+    "b": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "a",
+    "b"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "calc.point_distance",
+  "alias": "calc_point_distance",
+  "description": "\nDescription:\nCompute straight-line distance between two pixel coordinates.\n\nParameters:\n- point_a (list[float]): [row, col]\n- point_b (list[float]): [row, col]\n- pixel_size_m (float): pixel size in meters\n\nReturns:\n- distance_px (float): Euclidean distance in pixels\n- distance_m (float): Euclidean distance in meters\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "point_a": {
+     "items": {
+      "type": "number"
+     },
+     "type": "array"
+    },
+    "point_b": {
+     "items": {
+      "type": "number"
+     },
+     "type": "array"
+    },
+    "pixel_size_m": {
+     "default": 1.0,
+     "type": "number"
+    }
+   },
+   "required": [
+    "point_a",
+    "point_b"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "calc.sub",
+  "alias": "calc_sub",
+  "description": "\nDescription:\nSubtract two numbers.\n\nParameters:\n- a (float): minuend\n- b (float): subtrahend\n\nReturns:\n- difference (float): a - b\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "a": {
+     "type": "number"
+    },
+    "b": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "a",
+    "b"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "calc.diff",
+  "alias": "calc_diff",
+  "description": "\nDescription:\nCompute absolute difference between two numbers.\n\nParameters:\n- a (float): first value\n- b (float): second value\n\nReturns:\n- diff (float): |a - b|\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "a": {
+     "type": "number"
+    },
+    "b": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "a",
+    "b"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "calc.div",
+  "alias": "calc_div",
+  "description": "\nDescription:\nDivide two numbers.\n\nParameters:\n- a (float): numerator\n- b (float): denominator\n\nReturns:\n- ratio (float): a / b\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "a": {
+     "type": "number"
+    },
+    "b": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "a",
+    "b"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "calc.greater_than",
+  "alias": "calc_greater_than",
+  "description": "\nDescription:\nCompare two numbers and return whether a > b.\n\nParameters:\n- a (float): left-hand value\n- b (float): right-hand value\n\nReturns:\n- value (int): 1 if a > b else 0\n- result (bool): True if a > b else False\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "a": {
+     "type": "number"
+    },
+    "b": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "a",
+    "b"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "tool.chart_data",
+  "alias": "tool_chart_data",
+  "description": "\nDescription:\nBuild chart-ready key/value data from a list of records or a dict of records.\nUseful for converting loop outputs or feature statistics into dynamic inputs for vis.bar_chart / vis.line_chart.\n\nParameters:\n- values (list[dict] | dict): source records\n- value_field (str): nested field path containing the numeric value\n- label_field (str, optional): nested field path for the primary label\n- fallback_label_field (str, optional): fallback nested field path when label_field is empty\n- fallback_label_prefix (str, optional): prefix for fallback label\n- label_template (str, optional): template such as \"r{item.row_idx}c{item.col_idx}\"\n- sort_by (str, optional): nested field path to sort by; if omitted, preserves input order\n- descending (bool, optional): sort order, default True\n- top_k (int, optional): keep only top k records\n- round_digits (int, optional): round numeric values for chart display\n\nReturns:\n- data (dict): ordered chart-ready mapping\n- records (list[dict]): ordered label/value records\n- source_count (int)\n- kept_count (int)\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "values": {
+     "anyOf": [
+      {
+       "items": {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       "type": "array"
+      },
+      {
+       "additionalProperties": true,
+       "type": "object"
+      }
+     ]
+    },
+    "value_field": {
+     "type": "string"
+    },
+    "label_field": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "fallback_label_field": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "fallback_label_prefix": {
+     "default": "",
+     "type": "string"
+    },
+    "label_template": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "sort_by": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "descending": {
+     "default": true,
+     "type": "boolean"
+    },
+    "top_k": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "round_digits": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "values",
+    "value_field"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "logi.truck_trips",
+  "alias": "logi_truck_trips",
+  "description": "\nDescription:\nCalculate the number of truck trips needed to transport a given volume.\nTrips = ceil(Volume / Capacity)\n\nParameters:\n- volume_m3 (float): Total volume to transport in cubic meters\n- capacity_m3 (float): Truck capacity in cubic meters\n\nReturns:\n- trips_required (int): Number of truck trips needed\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "volume_m3": {
+     "type": "number"
+    },
+    "capacity_m3": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "volume_m3",
+    "capacity_m3"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "calc.weighted_sum",
+  "alias": "calc_weighted_sum",
+  "description": "\nDescription:\nCompute a weighted sum over a list of numeric values (multi-criteria\naggregation). Commonly used for composite severity indices, e.g.,\ncombining building damage, flood depth, and road disruption into one score.\n\nParameters:\n- values (list[float]): Input values, same length as weights\n- weights (list[float]): Weights (need not sum to 1)\n- normalize (bool, optional): If True, normalize weights to sum to 1. Default False.\n\nReturns:\n- score (float): Weighted sum\n- normalized (bool): Whether weights were normalized\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "values": {
+     "items": {
+      "type": "number"
+     },
+     "type": "array"
+    },
+    "weights": {
+     "items": {
+      "type": "number"
+     },
+     "type": "array"
+    },
+    "normalize": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "values",
+    "weights"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "logi.priority_score",
+  "alias": "logi_priority_score",
+  "description": "\nDescription:\nRank a list of items (e.g., affected districts, damaged facilities) by a\npriority score computed as a weighted combination of criteria. Returns the\nitems sorted from highest to lowest priority. Used to support emergency\ndispatch decisions.\n\nParameters:\n- items (list[dict]): Candidate items, each a dict of numeric fields\n- criteria (dict[str, float]): Mapping from field name to weight\n- top_k (int, optional): If set, return only the top_k items\n\nReturns:\n- ranked (list[dict]): Items sorted by priority score (descending), each\n  augmented with a \"priority_score\" field\n- count (int): Number of items returned\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "items": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "criteria": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "type": "object"
+    },
+    "top_k": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "items",
+    "criteria"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "logi.resource_allocation",
+  "alias": "logi_resource_allocation",
+  "description": "\nDescription:\nAllocate a limited resource (e.g., rescue teams, medical supplies) across\nmultiple demand sites in proportion to their priority/need. Uses a greedy\nlargest-share-first scheme with per-site capacity caps.\n\nParameters:\n- demands (list[dict]): Each dict has {\"id\": ..., \"need\": float, \"cap\": float (optional)}\n- total_supply (float): Total units available\n- min_per_site (float, optional): Minimum allocation per site. Default 0.\n\nReturns:\n- allocations (list[dict]): Per-site allocation {\"id\", \"need\", \"allocated\"}\n- allocated_total (float): Total units actually allocated\n- unallocated (float): Units left over\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "demands": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "total_supply": {
+     "type": "number"
+    },
+    "min_per_site": {
+     "default": 0.0,
+     "type": "number"
+    }
+   },
+   "required": [
+    "demands",
+    "total_supply"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.building_damage",
+  "alias": "seg_building_damage",
+  "description": "\nDescription:\nSegment building damage from pre/post disaster optical satellite images.\nUses difference-based detection to classify buildings into damage levels.\nSpatial resolution: 0.8m.\nThe input pre and post image requires 3-bands.\n\nParameters:\n- pre_image_path (str): Path to pre-disaster image\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to the saved damage mask image\n- classes (dict): Mapping of class values to damage levels\n  * 1: intact\n  * 2: partially damaged\n  * 3: totally destroyed\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "pre_image_path": {
+     "type": "string"
+    },
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "pre_image_path",
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.building_damage_opt_sar",
+  "alias": "seg_building_damage_opt_sar",
+  "description": "\nDescription:\nSegment building damage from pre-disaster optical and post-disaster SAR satellite images.\nUses difference-based detection to classify buildings into damage levels.\nSpatial resolution: 0.8m.\nThe input pre and post image requires 3-bands.\n\nParameters:\n- pre_image_path (str): Path to pre-disaster image\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to the saved damage mask image\n- classes (dict): Mapping of class values to damage levels\n  * 1: intact\n  * 2: partially damaged\n  * 3: totally destroyed\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "pre_image_path": {
+     "type": "string"
+    },
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "pre_image_path",
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.lava",
+  "alias": "seg_lava",
+  "description": "\nDescription:\nSegment volcano lava from pre/post disaster optical satellite images.\nSpatial resolution: 0.8m.\nThe input pre and post image requires 3-bands.\n\nParameters:\n- pre_image_path (str): Path to pre-disaster image\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to the saved lava mask image\n- classes (dict): Mapping of class values\n  * 0: non-lava\n  * 255: lava\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "pre_image_path": {
+     "type": "string"
+    },
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "pre_image_path",
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.reconstruction_building",
+  "alias": "seg_reconstruction_building",
+  "description": "\nDescription:\nSegment buildings under reconstruction from a pre-disaster optical image and a\npost-disaster recovery-phase optical image (bi-temporal change detection).\nSpatial resolution: 0.8m.\nThe input pre and post image requires 3-bands.\n\nParameters:\n- pre_image_path (str): Path to pre-disaster image\n- post_image_path (str): Path to the recovery-phase image, e.g. *_phase2.png.\n\nReturns:\n- mask_path (str): Path to the saved building-under-reconstruction mask image\n- classes (dict): Mapping of class values\n  * 0: not_under_reconstruction\n  * 255: building_under_reconstruction\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "pre_image_path": {
+     "type": "string"
+    },
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "pre_image_path",
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.landslide_ms",
+  "alias": "seg_landslide_ms",
+  "description": "\nDescription:\nSegment landslide from post-disaster multi-modal data: multi-spectral optical + DEM + slope.\nSpatial resolution: 10m.\nIMPORTANT: The input image MUST have exactly 14 bands (12-band multi-spectral + DEM: 1 band + Slope: 1 band).\nIf your data has separate multi-spectral, DEM, and slope files, use ras.concat to merge them first.\n\nParameters:\n- post_image_path (str): Path to 14-band concatenated image (multi-spectral + dem + slope)\n\nReturns:\n- mask_path (str): Path to the saved landslide mask image\n- classes (dict): Mapping of class values\n  * 0: non-landslide\n  * 255: landslide\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.landslide_bitemporal",
+  "alias": "seg_landslide_bitemporal",
+  "description": "\nDescription:\nSegment landslide from pre/post disaster optical satellite images (bi-temporal change detection).\nSpatial resolution: 0.59m.\n\nParameters:\n- pre_image_path (str): Path to pre-disaster image\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to the saved landslide mask image\n- classes (dict): Mapping of class values\n  * 0: non-landslide\n  * 255: landslide\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "pre_image_path": {
+     "type": "string"
+    },
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "pre_image_path",
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.reservoir",
+  "alias": "seg_reservoir",
+  "description": "\nDescription:\nSegment reservoirs from multi-modal data: multi-spectral optical + DEM + slope.\nSpatial resolution: 10m.\nIMPORTANT: The input image MUST have exactly 14 bands (12-band multi-spectral + DEM: 1 band + Slope: 1 band).\nIf your data has separate multi-spectral, DEM, and slope files, use ras.concat to merge them first.\n\nParameters:\n- post_image_path (str): Path to 14-band concatenated image (multi-spectral + dem + slope)\n\nReturns:\n- mask_path (str): Path to the saved binary reservoir mask\n- classes (dict): Mapping of class values to semantic labels\n  * 0: background\n  * 255: reservoir\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.road_damage",
+  "alias": "seg_road_damage",
+  "description": "\nDescription:\nSegment road damage from pre/post disaster optical satellite images.\nDetects flooded and blocked road segments.\nSpatial resolution: 0.5m-1.0m.\n\nParameters:\n- pre_image_path (str): Path to pre-disaster image\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to the saved road damage mask\n- classes (dict): Mapping of class values to road conditions\n  * 1: intact\n  * 2: flooded\n  * 3: debris blocked\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "pre_image_path": {
+     "type": "string"
+    },
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "pre_image_path",
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.vehicle",
+  "alias": "seg_vehicle",
+  "description": "\nSegment vehicles (large and small) from post-disaster optical satellite image.\nSpatial resolution: 0.5m-1.0m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to binary vehicle mask (255 = vehicle)\n- classes (dict): {8: large_vehicle, 9: small_vehicle}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.playground",
+  "alias": "seg_playground",
+  "description": "\nSegment playground/sports fields from post-disaster optical image.\nClasses: 3 baseball_diamond, 4 tennis_court, 5 basketball_court, 6 ground_track_field, 13 soccer_ball_field.\nSpatial resolution: 0.5m-1.0m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to binary playground mask (255 = playground)\n- classes (dict): Mapping of class ids to names\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.swimming_pool",
+  "alias": "seg_swimming_pool",
+  "description": "\nSegment swimming pools from post-disaster optical satellite image.\nSpatial resolution: 0.5m-1.0m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to binary pool mask (255 = swimming_pool)\n- classes (dict): {11: swimming_pool}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.storage_tank",
+  "alias": "seg_storage_tank",
+  "description": "\nSegment storage tanks from post-disaster optical satellite image.\nSpatial resolution: 0.5m-1.0m.\n\nParameters:\n- post_image (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to binary storage tank mask (255 = storage_tank)\n- classes (dict): {12: storage_tank}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.bridge",
+  "alias": "seg_bridge",
+  "description": "\nSegment bridges from post-disaster optical satellite image.\nSpatial resolution: 0.5m-1.0m.\n\nParameters:\n- post_image (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to binary bridge mask (255 = bridge)\n- classes (dict): {7: bridge}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.harbor",
+  "alias": "seg_harbor",
+  "description": "\nSegment harbors from post-disaster optical satellite image.\nSpatial resolution: 0.5m-1.0m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to binary harbor mask (255 = harbor)\n- classes (dict): {15: harbor}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.roundabout",
+  "alias": "seg_roundabout",
+  "description": "\nSegment roundabouts from post-disaster optical satellite image.\nSpatial resolution: 0.5m-1.0m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to binary roundabout mask (255 = roundabout)\n- classes (dict): {2: roundabout}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.ship",
+  "alias": "seg_ship",
+  "description": "\nSegment ships from post-disaster optical satellite image.\nSpatial resolution: 0.5m-1.0m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to binary ship mask (255 = ship)\n- classes (dict): {1: ship}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.plane",
+  "alias": "seg_plane",
+  "description": "\nSegment planes from post-disaster optical satellite image.\nSpatial resolution: 0.5m-1.0m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to binary plane mask (255 = plane)\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.flood",
+  "alias": "seg_flood",
+  "description": "\nDescription:\nSegment flood areas from pre/post disaster optical satellite images.\nDetects standing water and flooded regions.\nSpatial resolution: 0.5m-1.0m.\n\nParameters:\n- pre_image_path (str): Path to pre-disaster image\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to binary flooding mask (255 = flooding)\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "pre_image_path": {
+     "type": "string"
+    },
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "pre_image_path",
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.vegetation",
+  "alias": "seg_vegetation",
+  "description": "\nDescription:\nSegment vegetation areas from single temporal optical satellite image.\nDetects trees, shrub and agriculture land.\nSpatial resolution: 0.5m-1.0m.\n\nParameters:\n- image_path (str): Path to single temporal satellite image\n\nReturns:\n- mask_path (str): Path to binary vegetation mask (255 = vegetation)\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.building_lowres",
+  "alias": "seg_building_lowres",
+  "description": "\nDescription:\nSegment building areas from single temporal low-resolution optical satellite image.\nSpatial resolution: 3.46m.\n\nParameters:\n- image_path (str): Path to single temporal satellite image\n\nReturns:\n- mask_path (str): Path to binary building mask (255 = building)\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.building_intact_aerial",
+  "alias": "seg_building_intact_aerial",
+  "description": "\nSegment building-no-damage areas from post-disaster optical airborne image.\nSpatial resolution: 0.03m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to building_no_damage mask (255 = building_no_damage)\n- classes (dict): {1: \"building_no_damage\"}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.building_damage_aerial",
+  "alias": "seg_building_damage_aerial",
+  "description": "\nSegment building-major-damage areas from post-disaster optical airborne image.\nSpatial resolution: 0.03m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to building_damage mask (255 = building_damage)\n- classes (dict): {2: \"building_damage\"}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.building_destroyed_aerial",
+  "alias": "seg_building_destroyed_aerial",
+  "description": "\nSegment totally damaged building areas from post-disaster optical airborne image.\nSpatial resolution: 0.03m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to building_total_damage mask (255 = building_total_damage)\n- classes (dict): {3: \"building_total_damage\"}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.pool_aerial",
+  "alias": "seg_pool_aerial",
+  "description": "\nSegment pool areas from post-disaster optical airborne image.\nSpatial resolution: 0.03m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to pool mask (255 = pool)\n- classes (dict): {4: \"pool\"}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.road_intact_aerial",
+  "alias": "seg_road_intact_aerial",
+  "description": "\nSegment intact road areas from post-disaster optical airborne image.\nSpatial resolution: 0.03m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to road_no_damage mask (255 = road_no_damage)\n- classes (dict): {5: \"road_no_damage\"}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.road_debris_aerial",
+  "alias": "seg_road_debris_aerial",
+  "description": "\nSegment debris-covered road areas from post-disaster optical airborne image.\nSpatial resolution: 0.03m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to road_debris_covered mask (255 = road_debris_covered)\n- classes (dict): {6: \"road_debris_covered\"}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.tree_fallen_aerial",
+  "alias": "seg_tree_fallen_aerial",
+  "description": "\nSegment fallen-tree areas from post-disaster optical airborne image.\nSpatial resolution: 0.03m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to tree_fallen mask (255 = tree_fallen)\n- classes (dict): {7: \"tree_fallen\"}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.tree_standing_aerial",
+  "alias": "seg_tree_standing_aerial",
+  "description": "\nSegment standing-tree areas from post-disaster optical airborne image.\nSpatial resolution: 0.03m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to tree_not_fallen mask (255 = tree_not_fallen)\n- classes (dict): {8: \"tree_not_fallen\"}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.vehicle_free_aerial",
+  "alias": "seg_vehicle_free_aerial",
+  "description": "\nSegment non-trapped vehicle areas from post-disaster optical airborne image.\nSpatial resolution: 0.03m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to vehicle_not_trapped mask (255 = vehicle_not_trapped)\n- classes (dict): {9: \"vehicle_not_trapped\"}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.vehicle_trapped_aerial",
+  "alias": "seg_vehicle_trapped_aerial",
+  "description": "\nSegment trapped vehicle areas from post-disaster optical airborne image.\nSpatial resolution: 0.03m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to vehicle_trapped mask (255 = vehicle_trapped)\n- classes (dict): {10: \"vehicle_trapped\"}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "seg.water_aerial",
+  "alias": "seg_water_aerial",
+  "description": "\nSegment water areas from post-disaster optical airborne image.\nSpatial resolution: 0.03m.\n\nParameters:\n- post_image_path (str): Path to post-disaster image\n\nReturns:\n- mask_path (str): Path to water mask (255 = water)\n- classes (dict): {11: \"water\"}\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "post_image_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vis.overlay_mask",
+  "alias": "vis_overlay_mask",
+  "description": "\nOverlay a segmentation mask on top of a base image.\nInputs:\n- image_path: base raster image\n- mask_path: segmentation mask path\n- alpha: overlay opacity\n- class_labels: optional class label dict\nOutput file is written to a managed location; its path is returned in the result dict as output_path.\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "image_path": {
+     "type": "string"
+    },
+    "mask_path": {
+     "type": "string"
+    },
+    "alpha": {
+     "default": 0.45,
+     "type": "number"
+    },
+    "class_labels": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "image_path",
+    "mask_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vis.add_map_elements",
+  "alias": "vis_add_map_elements",
+  "description": "\nAdd title, legend, north arrow, and scale bar to an image.\nOutput file is written to a managed location; its path is returned in the result dict as output_path.\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "image_path": {
+     "type": "string"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "legend_items": {
+     "anyOf": [
+      {
+       "items": {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "legend_alpha": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "point_markers": {
+     "anyOf": [
+      {
+       "items": {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "north_arrow": {
+     "default": true,
+     "type": "boolean"
+    },
+    "scale_bar": {
+     "default": true,
+     "type": "boolean"
+    },
+    "pixel_size_m": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vis.damage_map",
+  "alias": "vis_damage_map",
+  "description": "\nGenerate a standard damage assessment map.\nOutput file is written to a managed location; its path is returned in the result dict as output_path.\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "base_image_path": {
+     "type": "string"
+    },
+    "overlay_mask_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "title": {
+     "default": "Damage Assessment Map",
+     "type": "string"
+    },
+    "pixel_size_m": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "class_labels": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "alpha": {
+     "default": 0.45,
+     "type": "number"
+    }
+   },
+   "required": [
+    "base_image_path",
+    "overlay_mask_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vis.pie_chart",
+  "alias": "vis_pie_chart",
+  "description": "\nGenerate a pie chart from category statistics.\nOutput file is written to a managed location; its path is returned in the result dict as output_path.\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "data": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "type": "object"
+    },
+    "title": {
+     "default": "Pie Chart",
+     "type": "string"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vis.route_map",
+  "alias": "vis_route_map",
+  "description": "\nRender a shortest-path route on a base image, optionally with a damage-mask overlay.\nOutput file is written to a managed location; its path is returned in the result dict as output_path.\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "base_image_path": {
+     "type": "string"
+    },
+    "path_pixels": {
+     "items": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "type": "array"
+    },
+    "title": {
+     "default": "Intact Route Map",
+     "type": "string"
+    },
+    "pixel_size_m": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "start_point": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "end_point": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "overlay_mask_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "class_labels": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "alpha": {
+     "default": 0.35,
+     "type": "number"
+    },
+    "route_color": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "route_width": {
+     "default": 5,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "base_image_path",
+    "path_pixels"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vis.bar_chart",
+  "alias": "vis_bar_chart",
+  "description": "\nGenerate a bar chart from category statistics.\nOutput file is written to a managed location; its path is returned in the result dict as output_path.\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "data": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "type": "object"
+    },
+    "title": {
+     "default": "Bar Chart",
+     "type": "string"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vis.line_chart",
+  "alias": "vis_line_chart",
+  "description": "\nGenerate a line chart from ordered statistics.\nOutput file is written to a managed location; its path is returned in the result dict as output_path.\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "data": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "type": "object"
+    },
+    "title": {
+     "default": "Line Chart",
+     "type": "string"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vis.before_after_panel",
+  "alias": "vis_before_after_panel",
+  "description": "\nGenerate a before/after comparison panel.\nOutput file is written to a managed location; its path is returned in the result dict as output_path.\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "pre_image_path": {
+     "type": "string"
+    },
+    "post_image_path": {
+     "type": "string"
+    },
+    "title": {
+     "default": "Before / After Comparison",
+     "type": "string"
+    }
+   },
+   "required": [
+    "pre_image_path",
+    "post_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vis.temporal_panel",
+  "alias": "vis_temporal_panel",
+  "description": "\nGenerate a multi-temporal panel from multiple image paths.\nOutput file is written to a managed location; its path is returned in the result dict as output_path.\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "image_paths": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "labels": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "title": {
+     "default": "Temporal Panel",
+     "type": "string"
+    },
+    "columns": {
+     "default": 2,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "image_paths"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vis.report_page",
+  "alias": "vis_report_page",
+  "description": "\nCompose a one-page disaster report from map, chart, summary, and statistics.\nOutput file is written to a managed location; its path is returned in the result dict as output_path.\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "map_image_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "chart_image_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "summary_text": {
+     "default": "",
+     "type": "string"
+    },
+    "key_statistics": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "title": {
+     "default": "Disaster Situation Report",
+     "type": "string"
+    }
+   },
+   "required": [
+    "map_image_path",
+    "chart_image_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "vis.heatmap",
+  "alias": "vis_heatmap",
+  "description": "\nDescription:\nRender a 2D heatmap visualizing the spatial density of input points or polygon\ncentroids. Uses Gaussian kernel density estimation and a color-mapped overlay.\nIf the input vector contains polygons (e.g., building damage outlines), their\ncentroids are computed automatically.\n\nParameters:\n- points_path (str): Path to GeoJSON containing points, polygons, or mixed geometries\n- base_image_path (str, optional): Background image to overlay on\n- bandwidth (float, optional): Gaussian kernel bandwidth. Default auto.\n- colormap (str, optional): Matplotlib colormap. Default \"hot\".\n\nOutput file is written to a managed location and returned as heatmap_path.\n\nReturns:\n- heatmap_path (str): Path to rendered heatmap image\n- point_count (int): Number of points used (polygon centroids count as points)\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "points_path": {
+     "type": "string"
+    },
+    "base_image_path": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "bandwidth": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "colormap": {
+     "default": "hot",
+     "type": "string"
+    }
+   },
+   "required": [
+    "points_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "report.extract_evidence",
+  "alias": "report_extract_evidence",
+  "description": "\nExtract structured evidence from intermediate mask outputs in a trajectory.\n\nParameters:\n- trajectory (list[dict]): List of trajectory steps with obs results\n- pixel_size_m (float, optional): Pixel size in meters for area computation\n- include_empty_masks (bool, optional): Whether to keep masks with zero nonzero pixels\n\nReturns:\n- total_evidence_items\n- evidence_items\n- tool_rollup\n- timeline\n- peak_timestamp\n- trend\n- errors\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "trajectory": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "pixel_size_m": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "include_empty_masks": {
+     "default": false,
+     "type": "boolean"
+    },
+    "target_classes": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "trajectory"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "model.summarize",
+  "alias": "model_summarize",
+  "description": "\nUse LLM to generate a summary of disaster analysis results.\n\nParameters:\n- task_question (str): The original task question\n- trajectory (list[dict]): List of trajectory steps with obs results from previous tool calls\n- image_paths (list[str], optional): Variable-length list of raw or derived images to summarize jointly with the trajectory\n- final_answer_template (dict, optional): Template for the final answer\n- model (str, optional): Gemini model to use (default: gemini-3-pro-preview)\n\nReturns:\n- summary (str): Natural language summary\n- image_observations (list): Short visual observations\n- key_findings (list): List of key findings\n- statistics (dict): Key statistics\n- recommendations (list): Optional recovery or response actions\n- confidence (str): Confidence level\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "task_question": {
+     "type": "string"
+    },
+    "trajectory": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "image_paths": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "final_answer_template": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "model": {
+     "default": "gemini-3-flash-preview",
+     "type": "string"
+    }
+   },
+   "required": [
+    "task_question",
+    "trajectory"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "poi.search_by_name",
+  "alias": "poi_search_by_name",
+  "description": "\nSearch for POI (Points of Interest) by name in a GeoJSON file.\nSupports both exact and fuzzy matching.\n\nParameters:\n- geojson_path (str): Path to GeoJSON file containing POI data\n- name (str): Name to search for (case-insensitive fuzzy matching)\n- exact (bool): Whether to use exact matching (default: false)\n\nReturns:\n- search_name (str): The search term used\n- features (list): The found POI features\n- total_found (int): Number of POIs matching the search\n- results (list): List of matching POIs with name, coordinates, and properties\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "geojson_path": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "exact": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "geojson_path",
+    "name"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "poi.to_vector",
+  "alias": "poi_to_vector",
+  "description": "\nConvert POI (Points of Interest) from GeoJSON/Shapefile to a vector GeoJSON file.\nOptionally filter by name.\n\nParameters:\n- geojson_path (str): Path to input GeoJSON or Shapefile\n- name (str, optional): Filter POI by name (fuzzy matching)\n- exact (bool): Whether to use exact name matching (default: false)\n\nReturns:\n- vector_path (str): Path to output vector GeoJSON\n- count (int): Number of features in output\n- name_filter (str): The name filter used\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "geojson_path": {
+     "type": "string"
+    },
+    "name": {
+     "default": null,
+     "type": "string"
+    },
+    "exact": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "geojson_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "poi.group_by",
+  "alias": "poi_group_by",
+  "description": "\nGroup a list of dictionaries by a field and calculate statistics.\n\nParameters:\n- data (list[dict]): List of dictionaries to group\n- group_field (str): Field name to group by\n- count_field (str, optional): Field to sum (for weighted counts)\n- return_item_details (bool, optional): Whether to include items in groups (default: False)\n- return_sum (bool, optional): Whether to include sum of count_field (default: False)\n\nReturns:\n- group_field (str): The field used for grouping\n- total_items (int): Total number of input items\n- total_groups (int): Number of unique groups\n- groups (dict): Dictionary of {group_value: {count}} or {count, sum, items} based on options\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "data": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "group_field": {
+     "type": "string"
+    },
+    "count_field": {
+     "default": null,
+     "type": "string"
+    },
+    "return_item_details": {
+     "default": false,
+     "type": "boolean"
+    },
+    "return_sum": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "data",
+    "group_field"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "poi.world_to_pixel",
+  "alias": "poi_world_to_pixel",
+  "description": "\nTransform GeoJSON POI coordinates from geographic CRS (WGS84) to the pixel coordinate system of a reference raster image.\nPoints that fall outside the image bounds are filtered out.\nThe output GeoJSON contains the original properties plus pixel coordinates (pixel_row, pixel_col, utm_x, utm_y).\n\nParameters:\n- geojson_path (str): Path to input GeoJSON file with Point geometries (WGS84)\n- raster_path (str): Path to reference raster image (GeoTIFF) to define the target pixel coordinate system\n\nReturns:\n- output_path (str): Path to transformed GeoJSON\n- total_points (int): Total input POI count\n- valid_points (int): Number of POIs within image bounds\n- filtered_points (int): Number of POIs filtered out (outside image)\n- image_bounds (dict): Image bounds (left, right, bottom, top)\n- image_size (list): [width, height] of the reference image\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "geojson_path": {
+     "type": "string"
+    },
+    "raster_path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "geojson_path",
+    "raster_path"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "poi.filter_by_damage",
+  "alias": "poi_filter_by_damage",
+  "description": "\nFilter POI results to only include those located in damaged buildings.\nTakes the output from tool.loop and filters items where damage_class >= 2 (partially damaged or totally destroyed).\n\nParameters:\n- data (list[dict]): List of tool.loop results containing item and last_obs\n- min_damage_class (int, optional): Minimum damage class to include (default: 2)\n\nReturns:\n- total_input (int): Total number of input items\n- total_filtered (int): Number of items after filtering\n- total_damaged (int): Number of damaged items found\n- filtered_results (list): Filtered results with damage_class >= min_damage_class\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "data": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "min_damage_class": {
+     "default": 2,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "poi.filter_by_intact",
+  "alias": "poi_filter_by_intact",
+  "description": "\nFilter POI results to only include those located in intact buildings.\nTakes the output from tool.loop and keeps items where damage_class == 1.\n\nParameters:\n- data (list[dict]): List of tool.loop results containing item and last_obs\n\nReturns:\n- total_input (int): Total number of input items\n- total_intact (int): Number of intact items found\n- filtered_results (list): Filtered results with damage_class == 1\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "data": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "data"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "poi.filter_by_attribute",
+  "alias": "poi_filter_by_attribute",
+  "description": "\nFilter POI results by attribute values.\nUseful for keeping only specific POI types (e.g., commercial facilities like restaurants, cafes, banks).\n\nParameters:\n- data (list[dict]): List of tool.loop results containing item and last_obs\n- attribute_name (str): The attribute field to filter on (e.g., \"types\" for POI types)\n- allowed_values (list[str]): List of allowed values to keep (e.g., [\"restaurant\", \"cafe\", \"bank\"])\n\nReturns:\n- total_input (int): Total number of input items\n- total_filtered (int): Number of items after filtering\n- attribute_name (str): The attribute field used for filtering\n- allowed_values (list): The allowed values used for filtering\n- filtered_results (list): Filtered results matching the allowed values\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "data": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "attribute_name": {
+     "type": "string"
+    },
+    "allowed_values": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "data",
+    "attribute_name",
+    "allowed_values"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "name": "poi.damage_population_exposure",
+  "alias": "poi_damage_population_exposure",
+  "description": "\nJoin damage and population feature statistics for POIs and rank exposed locations.\nUseful for identifying high-population POIs whose damage score exceeds a threshold.\n\nParameters:\n- damage_feature_stats (list[dict]): Damage stats per POI\n- population_feature_stats (list[dict]): Population stats per POI\n- damage_threshold (float, optional): Minimum damage value to keep\n- damage_field (str, optional): Field name for damage values\n- population_field (str, optional): Field name for population values\n- join_field (str, optional): Shared key used to join the two tables\n- allowed_types (list[str], optional): Restrict to POI types if provided\n\nReturns:\n- total_exposed (int): Number of POIs above the damage threshold\n- exposed_pois (list): Ranked exposed POIs with damage and population values\n- top_exposed_poi (dict|None): Highest-priority exposed POI\n",
+  "args_schema": {
+   "additionalProperties": false,
+   "properties": {
+    "damage_feature_stats": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "population_feature_stats": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "damage_threshold": {
+     "default": 2.0,
+     "type": "number"
+    },
+    "damage_field": {
+     "default": "max",
+     "type": "string"
+    },
+    "population_field": {
+     "default": "max",
+     "type": "string"
+    },
+    "join_field": {
+     "default": "name",
+     "type": "string"
+    },
+    "allowed_types": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "damage_feature_stats",
+    "population_feature_stats"
+   ],
+   "type": "object"
+  }
+ }
+]
