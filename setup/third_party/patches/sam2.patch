@@ -1,0 +1,15 @@
+--- a/build_sam.py
++++ b/build_sam.py
+@@ -87,7 +87,11 @@
+             "++model.sam_mask_decoder_extra_args.dynamic_multimask_stability_thresh=0.98",
+         ]
+     # Read config and init model
+-    cfg = compose(config_name=config_file, overrides=hydra_overrides_extra)
++    #cfg = compose(config_name=config_file, overrides=hydra_overrides_extra)
++    if os.path.isfile(config_file):
++        cfg = OmegaConf.load(config_file)
++    else:
++        cfg = compose(config_name=config_file, overrides=hydra_overrides_extra)
+     OmegaConf.resolve(cfg)
+     model = instantiate(cfg.model, _recursive_=True)
+     _load_checkpoint(model, ckpt_path)

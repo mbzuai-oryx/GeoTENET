@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geotenet"
+version = "1.0.0"
+description = "GeoTENET: a planner, an executor and a reviewer on one base model for remote-sensing and GIS questions"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["pyyaml"]
+
+[project.scripts]
+geotenet = "geotenet.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["geotenet*"]

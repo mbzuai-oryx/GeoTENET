@@ -1,0 +1,28 @@
+# Tool services on DORA v1.1: controller + Calculator; DORA's 108 tools come from its tool bridge (benchmarks/dora/bridge.sh).
+# Placeholders (a dollar sign and a variable name in braces) are filled by scripts/render_config.py; ports are shifted by --port-base - 20001.
+base_dir: ${RUN_DIR}/worker_cwd
+log_folder: ${RUN_DIR}/worker_logs
+tools_output_dir: ${RUN_DIR}/artifacts
+default_calculate_gpus: 1
+default_calculate_cpus: 16
+default_control_cpus: 2
+default_control_gpus: 0
+retry_interval: 1
+request_timeout: 10
+controller_config:
+  worker_name: controller
+  job_name: controller
+  calculate_type: control
+  cmd:
+    script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/controller.py
+    port: 20001
+    host: 127.0.0.1
+tool_worker_config:
+- Calculator:
+    worker_name: Calculator
+    job_name: calculator
+    calculate_type: control
+    cmd:
+      script-addr: ${GEOTENET_ROOT}/geotenet/tools/online_workers/Calculator_worker.py
+      port: 20002
+      host: 127.0.0.1

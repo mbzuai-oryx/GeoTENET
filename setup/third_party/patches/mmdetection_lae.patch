@@ -1,0 +1,56 @@
+--- a/configs/lae_dino/lae_dino_swin-t_pretrain_LAE-1M.py
++++ b/configs/lae_dino/lae_dino_swin-t_pretrain_LAE-1M.py
+@@ -5,7 +5,8 @@
+ ]
+ pretrained = 'https://github.com/SwinTransformer/storage/releases/download/v1.0.0/swin_tiny_patch4_window7_224.pth'
+ load_from = 'https://download.openmmlab.com/mmdetection/v3.0/grounding_dino/groundingdino_swint_ogc_mmdet-822d7e9d.pth'  # noqa
+-lang_model_name = '../weights/bert-base-uncased'
++#lang_model_name = '../weights/bert-base-uncased'
++lang_model_name = 'bert-base-uncased'
+ 
+ model = dict(
+     type='LAEDINO',
+--- a/mmdet/apis/det_inferencer.py
++++ b/mmdet/apis/det_inferencer.py
+@@ -178,8 +178,19 @@
+     def _init_pipeline(self, cfg: ConfigType) -> Compose:
+         """Initialize the test pipeline."""
+         # print(cfg.test_dataloader.pipeline)
+-        pipeline_cfg = cfg.test_dataloader.dataset.pipeline
+-
++        #pipeline_cfg = cfg.test_dataloader.dataset.pipeline
++        # ---- FIX START ----
++        if hasattr(cfg.test_dataloader.dataset, 'pipeline'):
++            pipeline_cfg = cfg.test_dataloader.dataset.pipeline
++        elif hasattr(cfg, 'test_pipeline'):
++            pipeline_cfg = cfg.test_pipeline
++        else:
++            raise AttributeError(
++                'No test pipeline found in config. '
++                'Expected either cfg.test_dataloader.dataset.pipeline '
++                'or cfg.test_pipeline.'
++            )
++        # ---- FIX END ----
+ 
+         # For inference, the key of ``img_id`` is not used.
+         if 'meta_keys' in pipeline_cfg[-1]:
+--- a/mmdet/models/detectors/lae_dino.py
++++ b/mmdet/models/detectors/lae_dino.py
+@@ -444,7 +444,7 @@
+         # is `enc_outputs_class[..., 0]` selects according to scores of
+         # binary classification.
+         topk_indices = torch.topk(
+-            enc_outputs_class.max(-1)[0], k=self.num_queries, dim=1)[1]
++            enc_outputs_class.max(-1)[0], k=self.num_queries if self.training else min(self.num_queries, enc_outputs_class.shape[1]), dim=1)[1]
+ 
+         topk_score = torch.gather(
+             enc_outputs_class, 1,
+@@ -455,7 +455,7 @@
+         topk_coords = topk_coords_unact.sigmoid()
+         topk_coords_unact = topk_coords_unact.detach()
+ 
+-        query = self.query_embedding.weight[:, None, :]
++        query = self.query_embedding.weight[:topk_indices.shape[1], None, :]
+         query = query.repeat(1, bs, 1).transpose(0, 1)
+         if self.training:
+             dn_label_query, dn_bbox_query, dn_mask, dn_meta = \

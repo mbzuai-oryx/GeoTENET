@@ -1,0 +1,27 @@
+# local configuration and keys
+configs/geotenet.yaml
+*.key.json
+# fetched or built at setup time
+third_party/_src/
+third_party/sam3/
+third_party/rex_omni/
+third_party/itc_native/
+third_party/qwen_vl_utils/
+third_party/groundingdino/
+third_party/sam2/
+third_party/mmdetection_lae/
+third_party/xview2_first_place/
+third_party/xview2_second_place/
+# weights, data, runs (data/training/ is kept by its own .gitignore)
+/models/
+/data/
+/output/
+__pycache__/
+*.pyc
+*.egg-info/
+# the training venv of the README
+/.venv-train/
+# files that Unsloth and QGIS write into the working directory
+unsloth_compiled_cache/
+symbology-style.db
+geotenet/tools/logs/

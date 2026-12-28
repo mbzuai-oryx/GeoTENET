@@ -1,0 +1,24 @@
+--- a/models/GroundingDINO/transformer.py
++++ b/models/GroundingDINO/transformer.py
+@@ -296,7 +296,7 @@
+             enc_outputs_coord_unselected = (
+                 self.enc_out_bbox_embed(output_memory) + output_proposals
+             )  # (bs, \sum{hw}, 4) unsigmoid
+-            topk = self.num_queries
++            topk = self.num_queries if self.training else min(self.num_queries, topk_logits.shape[1])
+ 
+             topk_proposals = torch.topk(topk_logits, topk, dim=1)[1]  # bs, nq
+ 
+@@ -315,7 +315,7 @@
+             )
+             if self.embed_init_tgt:
+                 tgt_ = (
+-                    self.tgt_embed.weight[:, None, :].repeat(1, bs, 1).transpose(0, 1)
++                    self.tgt_embed.weight[:topk, None, :].repeat(1, bs, 1).transpose(0, 1)
+                 )  # nq, bs, d_model
+             else:
+                 tgt_ = tgt_undetach.detach()
+--- a/version.py
++++ b/version.py
+@@ -0,0 +1 @@
++__version__ = '0.1.0'

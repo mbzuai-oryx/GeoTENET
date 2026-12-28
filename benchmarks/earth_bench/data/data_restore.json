@@ -1,0 +1,58 @@
+{
+ "why": "question169 and question179 of the Earth-Bench release (Hugging Face Sssunset/Earth-Bench @ 49ce6b78) lack files that their questions need; the authors' own GPT-5 run lists, for these two questions, exactly the files of the sister folders question170 / question180, whose files are byte-identical to the ones question169 / question179 do have. The final GeoTENET runs had these files copied in from the sister folders. question148/149 (night-light avg_rad files) are absent at every commit and stay incomplete.",
+ "copy": {
+  "169": {
+   "from": "question170",
+   "files": [
+    "somerville_QA_PIXEL_2018-01-26.tif",
+    "somerville_QA_PIXEL_2018-08-06.tif",
+    "somerville_QA_PIXEL_2018-11-26.tif",
+    "somerville_QA_PIXEL_2018-12-28.tif",
+    "somerville_QA_PIXEL_2019-01-13.tif",
+    "somerville_QA_PIXEL_2019-01-29.tif",
+    "somerville_QA_PIXEL_2019-02-14.tif",
+    "somerville_QA_PIXEL_2019-03-18.tif",
+    "somerville_QA_PIXEL_2019-05-21.tif",
+    "somerville_QA_PIXEL_2019-06-22.tif",
+    "somerville_QA_PIXEL_2019-07-08.tif",
+    "somerville_QA_PIXEL_2019-08-25.tif",
+    "somerville_QA_PIXEL_2019-09-10.tif",
+    "somerville_QA_PIXEL_2019-09-26.tif",
+    "somerville_QA_PIXEL_2019-10-12.tif",
+    "somerville_QA_PIXEL_2019-12-31.tif"
+   ]
+  },
+  "179": {
+   "from": "question180",
+   "files": [
+    "Thailand_MaxFRP_2018-08-01.tif",
+    "Thailand_MaxFRP_2018-08-02.tif",
+    "Thailand_MaxFRP_2018-08-03.tif",
+    "Thailand_MaxFRP_2018-08-04.tif",
+    "Thailand_MaxFRP_2018-08-05.tif",
+    "Thailand_MaxFRP_2018-08-06.tif",
+    "Thailand_MaxFRP_2018-08-07.tif",
+    "Thailand_MaxFRP_2018-08-08.tif",
+    "Thailand_MaxFRP_2018-08-10.tif",
+    "Thailand_MaxFRP_2018-08-11.tif",
+    "Thailand_MaxFRP_2018-08-12.tif",
+    "Thailand_MaxFRP_2018-08-13.tif",
+    "Thailand_MaxFRP_2018-08-14.tif",
+    "Thailand_MaxFRP_2018-08-15.tif",
+    "Thailand_MaxFRP_2018-08-16.tif",
+    "Thailand_MaxFRP_2018-08-17.tif",
+    "Thailand_MaxFRP_2018-08-18.tif",
+    "Thailand_MaxFRP_2018-08-19.tif",
+    "Thailand_MaxFRP_2018-08-20.tif",
+    "Thailand_MaxFRP_2018-08-21.tif",
+    "Thailand_MaxFRP_2018-08-22.tif",
+    "Thailand_MaxFRP_2018-08-23.tif",
+    "Thailand_MaxFRP_2018-08-24.tif",
+    "Thailand_MaxFRP_2018-08-27.tif",
+    "Thailand_MaxFRP_2018-08-29.tif",
+    "Thailand_MaxFRP_2018-08-30.tif"
+   ]
+  }
+ },
+ "records_note": "build_records.py counts the released files only (the records were built before this restore)"
+}
