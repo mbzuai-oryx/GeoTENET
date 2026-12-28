@@ -1,5 +1,6 @@
 #!/bin/bash
-# Set up DORA v1.1 under <dora_home>: its code (commit 18d4ea9), environment, data, our records, and CPU checks.
+# Set up DORA v1.1 under <dora_home>: its code (commit 18d4ea9), environment, data (commit efeba8a), our records, and CPU
+# checks.
 set -euo pipefail
 case "${1:-}" in -h|--help) awk 'NR > 1 && /^#/ {sub(/^# ?/, ""); print; next} NR > 1 {exit}' "$0"; exit 0 ;; esac
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,6 +11,10 @@ export HF_HUB_OFFLINE=0
 DORA_REPO=https://github.com/Junjue-Wang/DORA
 DORA_TAG=v1.1
 DORA_COMMIT=18d4ea9cd20e2c35ccbfaa8923f5e6d385c7be12
+# The Hugging Face data the results were produced with (tagged v1.1 then; upstream moved the tag to later task files).
+DORA_HF_REPO=Kingdrone-Junjue/DORA
+DORA_DATA_COMMIT=efeba8a11427eee78c5445f576501de7b1d78fb7
+DORA_MANIFEST_SHA256=db113dd79b092bc69174a729f01cd01b34af8b8b16f265bb8daddbf9c0400bbc
 ENV_PREFIX="$(env_prefix "$GEOTENET_ENV_DORA")"
 PY="$ENV_PREFIX/bin/python"
 step() { echo; echo "=== $(date -Is) $*"; }
@@ -65,15 +70,40 @@ else
     echo "ERROR: pip packages differ from setup/envs/dora/requirements.txt (see $DORA_HOME/pip_freeze.diff)" >&2; exit 1
 fi
 
-step "DORA data $DORA_TAG -> $DORA_DATA"
+step "DORA data $DORA_TAG (Hugging Face commit $DORA_DATA_COMMIT) -> $DORA_DATA"
 mkdir -p "$DORA_DATA" "$DORA_HOME/cache"
-if [[ -f "$DORA_DATA/manifest.json" ]] && env -u PYTHONPATH "$PY" "$DORA_CODE/scripts/prepare_data.py" \
+manifest_ok() { [[ -f "$DORA_DATA/manifest.json" && "$(sha256sum < "$DORA_DATA/manifest.json" | cut -d' ' -f1)" == "$DORA_MANIFEST_SHA256" ]]; }
+if manifest_ok && env -u PYTHONPATH "$PY" "$DORA_CODE/scripts/prepare_data.py" \
         --data-dir "$DORA_DATA" --verify-only ${DORA_VERIFY_ARGS:-} > "$DORA_HOME/verify_data.log" 2>&1; then
     echo "data present and verified against DORA's manifest"
 else
+    # prepare_data.py downloads the tag v1.1: the data at the commit above is downloaded first and given to it as a
+    # local release copy (--source); it then adds the GVLM and RescueNet images and verifies every file
+    parts=(tasks images)
+    [[ " ${DORA_PREPARE_ARGS:-} " == *" --no-checkpoints "* ]] || parts+=(checkpoints)
+    env -u PYTHONPATH HF_HUB_DOWNLOAD_TIMEOUT=60 "$PY" - "$DORA_HF_REPO" "$DORA_DATA_COMMIT" "$DORA_DATA" "${parts[@]}" <<'PYDL'
+import sys, time
+from huggingface_hub import snapshot_download
+from huggingface_hub.errors import GatedRepoError
+repo, revision, data_dir, *parts = sys.argv[1:]
+for attempt in range(1, 6):
+    try:
+        snapshot_download(repo_id=repo, repo_type="dataset", revision=revision, local_dir=data_dir, max_workers=8,
+                          allow_patterns=["manifest.json", "README.md", "LICENSE.md", *(f"{p}/*" for p in parts)])
+        break
+    except GatedRepoError:
+        sys.exit(f"DORA on Hugging Face is gated: request access at https://huggingface.co/datasets/{repo}, "
+                 "then log in with `hf auth login` (or set HF_TOKEN) and re-run")
+    except Exception as e:  # dropped connections and timeouts: finished files are kept, the rest resumes
+        if attempt == 5:
+            raise
+        print(f"  download interrupted ({type(e).__name__}: {e}); retrying ({attempt}/4)")
+        time.sleep(10 * attempt)
+PYDL
+    manifest_ok || { echo "DORA manifest.json is not the one of commit $DORA_DATA_COMMIT" >&2; exit 1; }
     # shellcheck disable=SC2086
-    env -u PYTHONPATH "$PY" "$DORA_CODE/scripts/prepare_data.py" --data-dir "$DORA_DATA" --cache-dir "$DORA_HOME/cache" \
-        ${DORA_PREPARE_ARGS:-}
+    env -u PYTHONPATH "$PY" "$DORA_CODE/scripts/prepare_data.py" --data-dir "$DORA_DATA" --source "$DORA_DATA" \
+        --cache-dir "$DORA_HOME/cache" ${DORA_PREPARE_ARGS:-}
 fi
 
 export DORA_DATA DORA_CODE
