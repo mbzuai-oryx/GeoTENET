@@ -22,7 +22,7 @@ mkdir -p "$DEST"
 "$HFCLI" download "$GEOTENET_DATA_REPO" openearthagent/test.json openearthagent/map_cache.zip --repo-type dataset \
     --revision "$DATA_REV" --local-dir "$DATA_DIR"
 sha256sum --quiet -c - <<SUMS
-17ef5a7d3f23770e3a6442a2da4f7c7fdc905405cf7925105ff840bfc15d74de  $DEST/test.json
+2bcc30702dbee3a7b1c9655519098171b8639d227aff7bbf06a1079d11758600  $DEST/test.json
 42db0440b5da8e4da86cbed22bebbcbe72062de4abcb9d49e73b36cfcffcbd36  $DEST/map_cache.zip
 SUMS
 echo "test records and map-tool cache verified"
